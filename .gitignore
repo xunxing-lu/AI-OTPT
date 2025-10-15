@@ -1,0 +1,17 @@
+# Ignore unnecessary folders
+.claude
+data/
+examples/
+PRPs/
+venv
+venv_linux
+.env
+CLAUDE.md
+INITIAL.md
+LICENSE
+PLANNING.md
+TASK.md
+# Optional: Ignore other common files
+__pycache__
+.ruff_cache
+.pytest_cache

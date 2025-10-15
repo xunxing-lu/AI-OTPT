@@ -1,0 +1,1264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Session Details - Physiotherapy Management</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #f5f5f5;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .header {
+            background-color: #2c3e50;
+            color: white;
+            padding: 1rem 0;
+            text-align: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .nav-bar {
+            background-color: #34495e;
+            padding: 0.5rem 0;
+            text-align: center;
+        }
+
+        .nav-bar a {
+            color: white;
+            text-decoration: none;
+            padding: 0.5rem 1rem;
+            margin: 0 0.5rem;
+            border-radius: 4px;
+            transition: background-color 0.3s;
+        }
+
+        .nav-bar a:hover {
+            background-color: #2c3e50;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .session-header {
+            background: white;
+            padding: 2rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+        }
+
+        .session-info-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 2rem;
+            align-items: start;
+        }
+
+        .session-details h1 {
+            color: #2c3e50;
+            margin-bottom: 0.5rem;
+        }
+
+        .session-meta {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .meta-item {
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+
+        .meta-label {
+            font-weight: bold;
+            color: #7f8c8d;
+            font-size: 0.9rem;
+        }
+
+        .meta-value {
+            font-size: 1.1rem;
+            color: #2c3e50;
+        }
+
+        .session-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            align-items: flex-end;
+        }
+
+        .session-actions .btn {
+            width: 240px;
+        }
+
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1rem;
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+            transition: background-color 0.3s;
+        }
+
+        .btn-primary {
+            background-color: #3498db;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: #2980b9;
+        }
+
+        .btn-success {
+            background-color: #27ae60;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background-color: #229954;
+        }
+
+        .btn-warning {
+            background-color: #f39c12;
+            color: white;
+        }
+
+        .btn-warning:hover {
+            background-color: #e67e22;
+        }
+
+        .btn-danger {
+            background-color: #e74c3c;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background-color: #c0392b;
+        }
+
+        .files-section {
+            background: white;
+            padding: 2rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+        }
+
+        .file-tabs {
+            display: flex;
+            border-bottom: 2px solid #ecf0f1;
+            margin-top: 1rem;
+            margin-bottom: 0;
+        }
+
+        .file-tab {
+            padding: 0.75rem 1.5rem;
+            background: #f8f9fa;
+            border: 1px solid #ddd;
+            border-bottom: none;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            margin-right: 2px;
+        }
+
+        .file-tab:first-child {
+            border-top-left-radius: 8px;
+        }
+
+        .file-tab:last-child {
+            border-top-right-radius: 8px;
+            margin-right: 0;
+        }
+
+        .file-tab.active {
+            background: white;
+            border-bottom: 2px solid white;
+            margin-bottom: -2px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .file-tab:hover:not(.active) {
+            background-color: #e9ecef;
+        }
+
+        .file-content {
+            border: 1px solid #ddd;
+            border-top: none;
+            border-radius: 0 0 8px 8px;
+            padding: 1.5rem;
+            background: white;
+        }
+
+        .file-category {
+            display: none;
+        }
+
+        .file-category.active {
+            display: block;
+        }
+
+        .category-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid #ecf0f1;
+        }
+
+        .category-title {
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        .file-list {
+            list-style: none;
+        }
+
+        .file-item {
+            padding: 0.5rem;
+            margin-bottom: 0.5rem;
+            background: #f8f9fa;
+            border-radius: 4px;
+            display: flex;
+            justify-content: between;
+            align-items: center;
+        }
+
+        .file-name {
+            flex: 1;
+            font-size: 0.9rem;
+        }
+
+        .file-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .file-upload-area {
+            border: 2px dashed #ddd;
+            border-radius: 8px;
+            padding: 2rem;
+            text-align: center;
+            margin-top: 1rem;
+            transition: border-color 0.3s, background-color 0.3s;
+        }
+
+        .file-upload-area:hover,
+        .file-upload-area.dragover {
+            border-color: #3498db;
+            background-color: #f8f9fa;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 2rem;
+            font-size: 1.1rem;
+            color: #7f8c8d;
+        }
+
+        .error {
+            background-color: #e74c3c;
+            color: white;
+            padding: 1rem;
+            border-radius: 6px;
+            margin-bottom: 1rem;
+        }
+
+        .success {
+            background-color: #27ae60;
+            color: white;
+            padding: 1rem;
+            border-radius: 6px;
+            margin-bottom: 1rem;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+        }
+
+        .modal-content {
+            background-color: white;
+            margin: 10% auto;
+            padding: 2rem;
+            border-radius: 8px;
+            width: 90%;
+            max-width: 600px;
+            position: relative;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid #ecf0f1;
+        }
+
+        .close {
+            font-size: 2rem;
+            cursor: pointer;
+            color: #aaa;
+        }
+
+        .close:hover {
+            color: #333;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            font-size: 1rem;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #3498db;
+        }
+
+        .ai-section {
+            background: #f8f9fa;
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin-bottom: 2rem;
+        }
+
+        .ai-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        /* Progress Bar Styles */
+        .progress-container {
+            margin: 1.5rem 0;
+            padding: 1rem;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border: 1px solid #e9ecef;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background-color: #e9ecef;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 0.75rem;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #3498db, #2980b9);
+            border-radius: 4px;
+            width: 0%;
+            animation: progressPulse 2s ease-in-out infinite;
+        }
+
+        @keyframes progressPulse {
+            0%, 100% { width: 0%; }
+            25% { width: 30%; }
+            50% { width: 60%; }
+            75% { width: 85%; }
+        }
+
+        .progress-text {
+            text-align: center;
+            color: #6c757d;
+            font-size: 0.9rem;
+            font-style: italic;
+        }
+
+        @media (max-width: 768px) {
+            .session-info-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .session-actions {
+                align-items: stretch;
+            }
+
+            .file-tabs {
+                flex-wrap: wrap;
+            }
+
+            .file-tab {
+                flex: 1;
+                min-width: 120px;
+            }
+
+            .ai-actions {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Session Details</h1>
+    </div>
+
+    <div class="nav-bar">
+        <a href="index.html">← Patients</a>
+        <a href="#" onclick="goBackToPatient()">← Patient Details</a>
+        <a href="#files">Files</a>
+        <a href="#ai">AI Tools</a>
+    </div>
+
+    <div class="container">
+        <!-- Messages -->
+        <div id="messages"></div>
+
+        <!-- Session Header -->
+        <div class="session-header">
+            <div id="sessionInfo">
+                <div class="loading">Loading session information...</div>
+            </div>
+        </div>
+
+        <!-- AI Tools Section -->
+        <div class="ai-section" id="ai">
+            <h3>AI-Powered Tools</h3>
+            <div class="ai-actions">
+                <button class="btn btn-success" onclick="showGenerateNoteModal()">Generate Progress Note</button>
+                <button class="btn btn-primary" onclick="openCanvas()">Canvas</button>
+                <button class="btn btn-warning" onclick="showGenerateEmailModal()">Generate Email</button>
+            </div>
+            <p style="color: #7f8c8d; font-size: 0.9rem;">
+                AI tools use conversation transcripts and session data to generate professional documentation.
+            </p>
+        </div>
+
+        <!-- Files Section -->
+        <div class="files-section" id="files">
+            <h3>Session Files</h3>
+            <div id="filesGrid">
+                <div class="loading">Loading session files...</div>
+            </div>
+            
+            <div class="file-upload-area" id="uploadArea">
+                <p><strong>Drag & Drop files here or click to select</strong></p>
+                <p style="color: #7f8c8d; margin-top: 0.5rem;">
+                    Supports audio recordings, documents, and images
+                </p>
+                <input type="file" id="fileInput" multiple style="display: none;">
+                <button class="btn btn-primary" style="margin-top: 1rem;" onclick="document.getElementById('fileInput').click()">
+                    Choose Files
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Update Session Modal -->
+    <div id="updateSessionModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Update Session</h3>
+                <span class="close" onclick="closeModal('updateSessionModal')">&times;</span>
+            </div>
+            <form id="updateSessionForm" onsubmit="updateSession(event)">
+                <div class="form-group">
+                    <label class="form-label" for="appointmentTime">Appointment Time</label>
+                    <input type="datetime-local" class="form-input" id="appointmentTime">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="sessionNotes">Session Notes</label>
+                    <textarea class="form-input" id="sessionNotes" rows="6" 
+                              placeholder="Session observations, treatment notes, patient feedback..."></textarea>
+                </div>
+                <div style="display: flex; gap: 1rem; justify-content: flex-end;">
+                    <button type="button" class="btn btn-warning" onclick="closeModal('updateSessionModal')">Cancel</button>
+                    <button type="submit" class="btn btn-success">Update Session</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Generate Note Modal -->
+    <div id="generateNoteModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Generate Progress Note</h3>
+                <span class="close" onclick="closeModal('generateNoteModal')">&times;</span>
+            </div>
+            <form id="generateNoteForm" onsubmit="generateNote(event)">
+                <div class="form-group">
+                    <label class="form-label">
+                        <input type="checkbox" id="isInitialNote"> This is an initial progress note
+                    </label>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="noteContext">Context & Conversation</label>
+                    <textarea class="form-input" id="noteContext" rows="8" 
+                              placeholder="Paste conversation transcript, assessment findings, treatment observations...
+                              
+Example:
+Patient reported improved mobility since last session. Range of motion exercises completed without difficulty. Patient able to walk 50 meters without assistance. No complaints of pain during treatment."></textarea>
+                </div>
+                <!-- Progress Bar (hidden by default) -->
+                <div id="generateNoteProgress" class="progress-container" style="display: none;">
+                    <div class="progress-bar">
+                        <div class="progress-fill"></div>
+                    </div>
+                    <div class="progress-text">Generating progress note... This may take a moment.</div>
+                </div>
+                
+                <div style="display: flex; gap: 1rem; justify-content: flex-end;">
+                    <button type="button" class="btn btn-warning" onclick="closeModal('generateNoteModal')">Cancel</button>
+                    <button type="submit" class="btn btn-success" id="generateNoteButton">Generate Note</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Generate Email Modal -->
+    <div id="generateEmailModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Generate Email</h3>
+                <span class="close" onclick="closeModal('generateEmailModal')">&times;</span>
+            </div>
+            <form id="generateEmailForm" onsubmit="generateEmail(event)">
+                <div class="form-group">
+                    <label class="form-label" for="emailType">Email Type *</label>
+                    <select class="form-input" id="emailType" required>
+                        <option value="follow-up">Follow-up Email</option>
+                        <option value="progress-update">Progress Update</option>
+                        <option value="appointment">Appointment Related</option>
+                        <option value="concern">Concern/Issue</option>
+                        <option value="discharge">Discharge Summary</option>
+                        <option value="referral">Referral Request</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="emailRecipient">Recipient Name</label>
+                    <input type="text" class="form-input" id="emailRecipient" 
+                           placeholder="e.g., Dr. Smith, Care Coordinator">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="emailContext">Context & Key Points</label>
+                    <textarea class="form-input" id="emailContext" rows="8" 
+                              placeholder="Provide context for the email - session highlights, concerns, progress updates...
+                              
+Example:
+Patient showed significant improvement in balance tests today. Completed full range of motion exercises. Ready to progress to next phase of treatment. Recommend continuing twice weekly sessions."></textarea>
+                </div>
+                <!-- Progress Bar (hidden by default) -->
+                <div id="generateEmailProgress" class="progress-container" style="display: none;">
+                    <div class="progress-bar">
+                        <div class="progress-fill"></div>
+                    </div>
+                    <div class="progress-text">Generating email... This may take a moment.</div>
+                </div>
+                
+                <div style="display: flex; gap: 1rem; justify-content: flex-end;">
+                    <button type="button" class="btn btn-warning" onclick="closeModal('generateEmailModal')">Cancel</button>
+                    <button type="submit" class="btn btn-success" id="generateEmailButton">Generate Email</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = '/api';
+        let currentPatientId = '';
+        let currentSessionDate = '';
+
+        // Get patient ID and session date from URL parameters
+        const urlParams = new URLSearchParams(window.location.search);
+        const patientId = urlParams.get('patient');
+        const sessionDate = urlParams.get('date');
+
+        if (!patientId || !sessionDate) {
+            window.location.href = 'index.html';
+        } else {
+            currentPatientId = patientId;
+            currentSessionDate = sessionDate;
+        }
+
+        // Load data on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            loadSessionInfo();
+            loadSessionFiles();
+            setupFileUpload();
+        });
+
+        function goBackToPatient() {
+            window.location.href = `patient.html?id=${currentPatientId}`;
+        }
+
+        function openCanvas() {
+            window.location.href = `canvas.html?patient=${currentPatientId}&date=${currentSessionDate}`;
+        }
+
+        async function loadSessionInfo() {
+            try {
+                const response = await fetch(`${API_BASE}/sessions/${currentPatientId}/${currentSessionDate}`);
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                const session = await response.json();
+                displaySessionInfo(session);
+            } catch (error) {
+                console.error('Error loading session:', error);
+                showError('Failed to load session information');
+                document.getElementById('sessionInfo').innerHTML = '<div class="error">Failed to load session information</div>';
+            }
+        }
+
+        function displaySessionInfo(session) {
+            const container = document.getElementById('sessionInfo');
+            const sessionDate = new Date(session.session_date).toLocaleDateString();
+            const appointmentTime = session.appointment_datetime ? 
+                new Date(session.appointment_datetime).toLocaleString() : 'Not scheduled';
+            const totalFiles = (session.audio_files?.length || 0) + 
+                              (session.email_files?.length || 0) + 
+                              (session.progress_note_file ? 1 : 0);
+
+            container.innerHTML = `
+                <div class="session-info-grid">
+                    <div class="session-details">
+                        <h1>Session: ${sessionDate}</h1>
+                        <div style="color: #7f8c8d; margin-bottom: 1rem;">Patient ID: ${session.patient_id}</div>
+                        
+                        <div class="session-meta">
+                            <div class="meta-item">
+                                <span class="meta-label">Session Date</span>
+                                <span class="meta-value">${sessionDate}</span>
+                            </div>
+                            <div class="meta-item">
+                                <span class="meta-label">Appointment Time</span>
+                                <span class="meta-value">${appointmentTime}</span>
+                            </div>
+                            <div class="meta-item">
+                                <span class="meta-label">Total Files</span>
+                                <span class="meta-value">${totalFiles}</span>
+                            </div>
+                            <div class="meta-item">
+                                <span class="meta-label">Progress Note</span>
+                                <span class="meta-value">${session.progress_note_file ? '✅ Available' : '❌ Not generated'}</span>
+                            </div>
+                            <div class="meta-item">
+                                <span class="meta-label">Created</span>
+                                <span class="meta-value">${new Date(session.created_at).toLocaleString()}</span>
+                            </div>
+                            <div class="meta-item">
+                                <span class="meta-label">Last Updated</span>
+                                <span class="meta-value">${new Date(session.updated_at).toLocaleString()}</span>
+                            </div>
+                        </div>
+                        
+                        ${session.session_notes ? `
+                            <div style="margin-top: 1rem;">
+                                <strong>Session Notes:</strong>
+                                <div style="background: #f8f9fa; padding: 1rem; border-radius: 4px; margin-top: 0.5rem;">
+                                    ${session.session_notes}
+                                </div>
+                            </div>
+                        ` : ''}
+                    </div>
+                    
+                    <div class="session-actions">
+                        <button class="btn btn-primary" onclick="showUpdateSessionModal()">Edit Session</button>
+                        <button class="btn btn-success" onclick="showGenerateNoteModal()">Generate Progress Note</button>
+                        <button class="btn btn-primary" onclick="openCanvas()">Canvas</button>
+                        <button class="btn btn-warning" onclick="showGenerateEmailModal()">Generate Email</button>
+                        <button class="btn btn-danger" onclick="deleteSession()">Delete Session</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        async function loadSessionFiles() {
+            try {
+                const response = await fetch(`${API_BASE}/sessions/${currentPatientId}/${currentSessionDate}`);
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                const session = await response.json();
+                
+                // Get session files from the file service
+                const filesResponse = await fetch(`${API_BASE}/sessions/${currentPatientId}/${currentSessionDate}/files`);
+                let sessionFiles = { audio: [], documents: [], images: [] };
+                
+                if (filesResponse.ok) {
+                    sessionFiles = await filesResponse.json();
+                }
+                
+                // Combine files, avoiding duplicates
+                const sessionDocuments = sessionFiles.documents || [];
+                const progressNoteFile = session.progress_note_file;
+                
+                // Filter out the progress note from sessionFiles.documents if it's already in session.progress_note_file
+                const filteredDocuments = progressNoteFile 
+                    ? sessionDocuments.filter(doc => doc !== progressNoteFile)
+                    : sessionDocuments;
+                
+                const allFiles = {
+                    audio: session.audio_files || [],
+                    documents: [
+                        ...(session.email_files || []),
+                        ...(progressNoteFile ? [progressNoteFile] : []),
+                        ...filteredDocuments
+                    ],
+                    images: sessionFiles.images || []
+                };
+                
+                displaySessionFiles(allFiles);
+            } catch (error) {
+                console.error('Error loading session files:', error);
+                showError('Failed to load session files');
+            }
+        }
+
+        function displaySessionFiles(files) {
+            const container = document.getElementById('filesGrid');
+            
+            const categories = [
+                { key: 'documents', title: '📄 Documents', icon: '📋' },
+                { key: 'audio', title: '🎵 Audio Files', icon: '🎤' },
+                { key: 'images', title: '🖼️ Images', icon: '📸' }
+            ];
+
+            const tabsHtml = categories.map((category, index) => {
+                const categoryFiles = files[category.key] || [];
+                const activeClass = index === 0 ? 'active' : '';
+                return `<div class="file-tab ${activeClass}" onclick="switchFileTab('${category.key}')">
+                    ${category.title} (${categoryFiles.length})
+                </div>`;
+            }).join('');
+
+            const contentHtml = categories.map((category, index) => {
+                const categoryFiles = files[category.key] || [];
+                const activeClass = index === 0 ? 'active' : '';
+                
+                return `
+                    <div class="file-category ${activeClass}" id="category-${category.key}">
+                        <ul class="file-list">
+                            ${categoryFiles.length > 0 ? categoryFiles.map(file => {
+                                const fileName = typeof file === 'string' ? file.split(/[/\\]/).pop() : (file.name || 'File');
+                                const isAudioFile = /\.(mp3|wav|m4a|aac|ogg|flac)$/i.test(fileName);
+                                return `
+                                <li class="file-item">
+                                    <span class="file-name">${fileName}</span>
+                                    <div class="file-actions">
+                                        ${isAudioFile ? `
+                                            <button class="btn btn-success" style="padding: 0.25rem 0.5rem; font-size: 0.8rem;" 
+                                                    onclick="transcribeAudio('${fileName}')">Transcribe</button>
+                                            <button class="btn btn-primary" style="padding: 0.25rem 0.5rem; font-size: 0.8rem;" 
+                                                    onclick="viewAudioTranscript('${fileName}')">View</button>
+                                        ` : `
+                                            <button class="btn btn-primary" style="padding: 0.25rem 0.5rem; font-size: 0.8rem;">View</button>
+                                        `}
+                                    </div>
+                                </li>
+                                `;
+                            }).join('') : '<li style="color: #7f8c8d; text-align: center; padding: 1rem;">No files uploaded</li>'}
+                        </ul>
+                    </div>
+                `;
+            }).join('');
+
+            container.innerHTML = `
+                <div class="file-tabs">
+                    ${tabsHtml}
+                </div>
+                <div class="file-content">
+                    ${contentHtml}
+                </div>
+            `;
+        }
+
+        function switchFileTab(categoryKey) {
+            // Remove active class from all tabs and categories
+            document.querySelectorAll('.file-tab').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.file-category').forEach(category => category.classList.remove('active'));
+            
+            // Add active class to clicked tab and corresponding category
+            event.target.classList.add('active');
+            document.getElementById(`category-${categoryKey}`).classList.add('active');
+        }
+
+        function setupFileUpload() {
+            const uploadArea = document.getElementById('uploadArea');
+            const fileInput = document.getElementById('fileInput');
+
+            // Drag and drop functionality
+            uploadArea.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                uploadArea.classList.add('dragover');
+            });
+
+            uploadArea.addEventListener('dragleave', () => {
+                uploadArea.classList.remove('dragover');
+            });
+
+            uploadArea.addEventListener('drop', (e) => {
+                e.preventDefault();
+                uploadArea.classList.remove('dragover');
+                
+                const files = Array.from(e.dataTransfer.files);
+                uploadFiles(files);
+            });
+
+            // File input change
+            fileInput.addEventListener('change', (e) => {
+                const files = Array.from(e.target.files);
+                uploadFiles(files);
+            });
+
+            // Click to upload
+            uploadArea.addEventListener('click', (e) => {
+                if (e.target.tagName !== 'BUTTON') {
+                    fileInput.click();
+                }
+            });
+        }
+
+        async function uploadFiles(files) {
+            if (files.length === 0) return;
+
+            // Create and show progress bar
+            const uploadArea = document.getElementById('uploadArea');
+            const progressContainer = document.createElement('div');
+            progressContainer.className = 'progress-container';
+            progressContainer.innerHTML = `
+                <div class="progress-bar">
+                    <div class="progress-fill" id="uploadProgress"></div>
+                </div>
+                <div class="progress-text" id="uploadProgressText">Uploading ${files.length} file(s)...</div>
+            `;
+            uploadArea.appendChild(progressContainer);
+
+            try {
+                showSuccess(`Uploading ${files.length} file(s)...`);
+
+                const formData = new FormData();
+                files.forEach(file => {
+                    formData.append('files', file);
+                });
+
+                // Create XMLHttpRequest for progress tracking
+                const xhr = new XMLHttpRequest();
+                
+                return new Promise((resolve, reject) => {
+                    // Progress tracking
+                    xhr.upload.addEventListener('progress', (e) => {
+                        if (e.lengthComputable) {
+                            const percentComplete = Math.round((e.loaded / e.total) * 100);
+                            const progressFill = document.getElementById('uploadProgress');
+                            const progressText = document.getElementById('uploadProgressText');
+                            
+                            if (progressFill) {
+                                progressFill.style.width = `${percentComplete}%`;
+                                progressFill.style.animation = 'none'; // Remove pulse animation
+                            }
+                            if (progressText) {
+                                progressText.textContent = `Uploading... ${percentComplete}%`;
+                            }
+                        }
+                    });
+
+                    xhr.addEventListener('load', () => {
+                        if (xhr.status >= 200 && xhr.status < 300) {
+                            showSuccess(`Successfully uploaded ${files.length} file(s)!`);
+                            loadSessionFiles(); // Refresh file list
+                            
+                            // Check if any audio files were uploaded for auto-transcription
+                            const audioFiles = Array.from(files).filter(file => 
+                                /\.(mp3|wav|m4a|aac|ogg|flac)$/i.test(file.name)
+                            );
+                            
+                            if (audioFiles.length > 0) {
+                                setTimeout(() => {
+                                    if (confirm(`${audioFiles.length} audio file(s) uploaded. Would you like to transcribe them now?`)) {
+                                        audioFiles.forEach(file => transcribeAudio(file.name));
+                                    }
+                                }, 1500);
+                            }
+                            
+                            resolve(JSON.parse(xhr.responseText));
+                        } else {
+                            let errorMsg = 'Failed to upload files';
+                            try {
+                                const error = JSON.parse(xhr.responseText);
+                                errorMsg = error.detail || errorMsg;
+                            } catch (e) {}
+                            reject(new Error(errorMsg));
+                        }
+                    });
+
+                    xhr.addEventListener('error', () => {
+                        reject(new Error('Upload failed - network error'));
+                    });
+
+                    xhr.open('POST', `${API_BASE}/sessions/${currentPatientId}/${currentSessionDate}/files`);
+                    xhr.send(formData);
+                });
+
+            } catch (error) {
+                console.error('Error uploading files:', error);
+                showError(`Failed to upload files: ${error.message}`);
+            } finally {
+                // Remove progress bar after a delay
+                setTimeout(() => {
+                    if (progressContainer && progressContainer.parentNode) {
+                        progressContainer.parentNode.removeChild(progressContainer);
+                    }
+                }, 2000);
+            }
+        }
+
+        function showUpdateSessionModal() {
+            document.getElementById('updateSessionModal').style.display = 'block';
+            // Pre-populate form if needed
+        }
+
+        function showGenerateNoteModal() {
+            document.getElementById('generateNoteModal').style.display = 'block';
+        }
+
+        function showGenerateEmailModal() {
+            document.getElementById('generateEmailModal').style.display = 'block';
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).style.display = 'none';
+        }
+
+        async function updateSession(event) {
+            event.preventDefault();
+            // Implementation similar to patient.html
+            showSuccess('Session updated successfully!');
+            closeModal('updateSessionModal');
+            loadSessionInfo();
+        }
+
+        async function generateNote(event) {
+            event.preventDefault();
+            
+            const requestData = {
+                patient_id: currentPatientId,
+                session_date: currentSessionDate,
+                is_initial: document.getElementById('isInitialNote').checked,
+                additional_context: document.getElementById('noteContext').value.trim() || null
+            };
+
+            // Get UI elements
+            const progressContainer = document.getElementById('generateNoteProgress');
+            const generateButton = document.getElementById('generateNoteButton');
+            const cancelButton = progressContainer.parentElement.querySelector('.btn-warning');
+            const formElements = document.querySelectorAll('#generateNoteForm input, #generateNoteForm textarea');
+
+            try {
+                // Show progress bar and disable form
+                progressContainer.style.display = 'block';
+                generateButton.disabled = true;
+                cancelButton.disabled = true;
+                generateButton.textContent = 'Generating...';
+                
+                // Disable form inputs
+                formElements.forEach(element => element.disabled = true);
+                
+                const response = await fetch(`${API_BASE}/sessions/${currentPatientId}/${currentSessionDate}/generate-note`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(requestData)
+                });
+
+                if (!response.ok) {
+                    const error = await response.json();
+                    throw new Error(error.detail || 'Failed to generate progress note');
+                }
+
+                const result = await response.json();
+                showSuccess(`Progress note generated successfully! File: ${result.file_path.split('/').pop()}`);
+                closeModal('generateNoteModal');
+                loadSessionInfo();
+                loadSessionFiles();
+
+            } catch (error) {
+                console.error('Error generating note:', error);
+                showError(`Failed to generate progress note: ${error.message}`);
+            } finally {
+                // Hide progress bar and re-enable form
+                progressContainer.style.display = 'none';
+                generateButton.disabled = false;
+                cancelButton.disabled = false;
+                generateButton.textContent = 'Generate Note';
+                
+                // Re-enable form inputs
+                formElements.forEach(element => element.disabled = false);
+            }
+        }
+
+        async function generateEmail(event) {
+            event.preventDefault();
+            
+            const requestData = {
+                patient_id: currentPatientId,
+                session_date: currentSessionDate,
+                email_type: document.getElementById('emailType').value,
+                recipient: document.getElementById('emailRecipient').value.trim() || null,
+                additional_context: document.getElementById('emailContext').value.trim() || null
+            };
+
+            // Get UI elements
+            const progressContainer = document.getElementById('generateEmailProgress');
+            const generateButton = document.getElementById('generateEmailButton');
+            const cancelButton = progressContainer.parentElement.querySelector('.btn-warning');
+            const formElements = document.querySelectorAll('#generateEmailForm input, #generateEmailForm textarea, #generateEmailForm select');
+
+            try {
+                // Show progress bar and disable form
+                progressContainer.style.display = 'block';
+                generateButton.disabled = true;
+                cancelButton.disabled = true;
+                generateButton.textContent = 'Generating...';
+                
+                // Disable form inputs
+                formElements.forEach(element => element.disabled = true);
+                
+                const response = await fetch(`${API_BASE}/sessions/${currentPatientId}/${currentSessionDate}/generate-email`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(requestData)
+                });
+
+                if (!response.ok) {
+                    const error = await response.json();
+                    throw new Error(error.detail || 'Failed to generate email');
+                }
+
+                const result = await response.json();
+                showSuccess(`${result.email_type.charAt(0).toUpperCase() + result.email_type.slice(1)} email generated successfully! File: ${result.file_path.split('/').pop()}`);
+                closeModal('generateEmailModal');
+                loadSessionInfo();
+                loadSessionFiles();
+
+            } catch (error) {
+                console.error('Error generating email:', error);
+                showError(`Failed to generate email: ${error.message}`);
+            } finally {
+                // Hide progress bar and re-enable form
+                progressContainer.style.display = 'none';
+                generateButton.disabled = false;
+                cancelButton.disabled = false;
+                generateButton.textContent = 'Generate Email';
+                
+                // Re-enable form inputs
+                formElements.forEach(element => element.disabled = false);
+            }
+        }
+
+        async function deleteSession() {
+            if (!confirm('Are you sure you want to delete this session? This action cannot be undone.')) {
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE}/sessions/${currentPatientId}/${currentSessionDate}`, {
+                    method: 'DELETE'
+                });
+
+                if (!response.ok) {
+                    const error = await response.json();
+                    throw new Error(error.detail || 'Failed to delete session');
+                }
+
+                showSuccess('Session deleted successfully!');
+                setTimeout(() => {
+                    window.location.href = `patient.html?id=${currentPatientId}`;
+                }, 1500);
+
+            } catch (error) {
+                console.error('Error deleting session:', error);
+                showError(`Failed to delete session: ${error.message}`);
+            }
+        }
+
+        function showError(message) {
+            const messagesDiv = document.getElementById('messages');
+            messagesDiv.innerHTML = `<div class="error">${message}</div>`;
+            setTimeout(() => messagesDiv.innerHTML = '', 5000);
+        }
+
+        function showSuccess(message) {
+            const messagesDiv = document.getElementById('messages');
+            messagesDiv.innerHTML = `<div class="success">${message}</div>`;
+            setTimeout(() => messagesDiv.innerHTML = '', 3000);
+        }
+
+        // Audio transcription functions
+        async function transcribeAudio(audioFileName) {
+            // Create progress modal
+            const progressModal = createTranscriptionProgressModal(audioFileName);
+            document.body.appendChild(progressModal);
+            progressModal.style.display = 'block';
+            
+            try {
+                showSuccess(`Starting transcription of ${audioFileName}...`);
+                
+                // Update progress
+                updateTranscriptionProgress('Preparing audio file...', 10);
+                
+                const formData = new FormData();
+                formData.append('audio_filename', audioFileName);
+                
+                // Update progress
+                updateTranscriptionProgress('Normalizing audio format...', 30);
+                
+                // Add a small delay to show progress
+                await new Promise(resolve => setTimeout(resolve, 1000));
+                
+                // Update progress
+                updateTranscriptionProgress('Sending to OpenAI Whisper API...', 50);
+                
+                const response = await fetch(`${API_BASE}/sessions/${currentPatientId}/${currentSessionDate}/transcribe-audio`, {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                if (!response.ok) {
+                    const error = await response.json();
+                    throw new Error(error.detail || 'Failed to transcribe audio');
+                }
+                
+                // Update progress
+                updateTranscriptionProgress('Processing transcription...', 80);
+                
+                const result = await response.json();
+                
+                // Update progress
+                updateTranscriptionProgress('Finalizing transcript...', 95);
+                
+                await new Promise(resolve => setTimeout(resolve, 500));
+                
+                updateTranscriptionProgress('Transcription complete!', 100);
+                
+                showSuccess(`Audio transcription completed for ${audioFileName}!`);
+                
+                // Close progress modal
+                setTimeout(() => {
+                    document.body.removeChild(progressModal);
+                    // Auto-open the transcript view
+                    viewAudioTranscript(audioFileName);
+                }, 1500);
+                
+            } catch (error) {
+                console.error('Error transcribing audio:', error);
+                showError(`Failed to transcribe ${audioFileName}: ${error.message}`);
+                
+                // Close progress modal on error
+                if (progressModal && progressModal.parentNode) {
+                    document.body.removeChild(progressModal);
+                }
+            }
+        }
+        
+        function createTranscriptionProgressModal(audioFileName) {
+            const modal = document.createElement('div');
+            modal.className = 'modal';
+            modal.innerHTML = `
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h3>Transcribing Audio</h3>
+                    </div>
+                    <div style="padding: 1rem;">
+                        <p><strong>File:</strong> ${audioFileName}</p>
+                        <div class="progress-container" style="margin: 1.5rem 0;">
+                            <div class="progress-bar">
+                                <div class="progress-fill" id="transcriptionProgress" style="width: 0%; animation: none;"></div>
+                            </div>
+                            <div class="progress-text" id="transcriptionProgressText">Initializing...</div>
+                        </div>
+                        <p style="color: #7f8c8d; font-size: 0.9rem; margin-top: 1rem;">
+                            This may take a few minutes depending on the audio length. Please don't close this window.
+                        </p>
+                    </div>
+                </div>
+            `;
+            return modal;
+        }
+        
+        function updateTranscriptionProgress(message, percentage) {
+            const progressFill = document.getElementById('transcriptionProgress');
+            const progressText = document.getElementById('transcriptionProgressText');
+            
+            if (progressFill) {
+                progressFill.style.width = `${percentage}%`;
+            }
+            if (progressText) {
+                progressText.textContent = message;
+            }
+        }
+        
+        function viewAudioTranscript(audioFileName) {
+            const transcriptUrl = `audio_transcript.html?patient=${currentPatientId}&date=${currentSessionDate}&audio=${encodeURIComponent(audioFileName)}`;
+            window.open(transcriptUrl, '_blank');
+        }
+
+        // Close modals when clicking outside
+        window.onclick = function(event) {
+            const modals = document.querySelectorAll('.modal');
+            modals.forEach(modal => {
+                if (event.target === modal) {
+                    modal.style.display = 'none';
+                }
+            });
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Patient Details - Physiotherapy Management</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #f5f5f5;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .header {
+            background-color: #2c3e50;
+            color: white;
+            padding: 1rem 0;
+            text-align: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .nav-bar {
+            background-color: #34495e;
+            padding: 0.5rem 0;
+            text-align: center;
+        }
+
+        .nav-bar a {
+            color: white;
+            text-decoration: none;
+            padding: 0.5rem 1rem;
+            margin: 0 0.5rem;
+            border-radius: 4px;
+            transition: background-color 0.3s;
+        }
+
+        .nav-bar a:hover {
+            background-color: #2c3e50;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .patient-header {
+            background: white;
+            padding: 2rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+        }
+
+        .patient-info-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 2rem;
+            align-items: start;
+        }
+
+        .patient-details h1 {
+            color: #2c3e50;
+            margin-bottom: 0.5rem;
+        }
+
+        .patient-id {
+            color: #7f8c8d;
+            font-size: 1.1rem;
+            margin-bottom: 1rem;
+        }
+
+        .contact-info {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .contact-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .patient-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            align-items: flex-end;
+        }
+
+        .patient-actions .btn {
+            width: 180px;
+        }
+
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 1rem;
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+            transition: background-color 0.3s;
+        }
+
+        .btn-primary {
+            background-color: #3498db;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: #2980b9;
+        }
+
+        .btn-success {
+            background-color: #27ae60;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background-color: #229954;
+        }
+
+        .btn-warning {
+            background-color: #f39c12;
+            color: white;
+        }
+
+        .btn-warning:hover {
+            background-color: #e67e22;
+        }
+
+        .btn-small {
+            padding: 0.25rem 0.5rem;
+            font-size: 1.0 rem;
+        }
+
+        .sessions-section {
+            background: white;
+            padding: 2rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .sessions-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid #ecf0f1;
+        }
+
+        .session-card {
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            transition: transform 0.2s, box-shadow 0.2s;
+            cursor: pointer;
+        }
+
+        .session-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            border-color: #3498db;
+        }
+
+        .session-info {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr auto;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .session-date {
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        .session-files {
+            color: #7f8c8d;
+            font-size: 0.9rem;
+        }
+
+        .session-status {
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+        }
+
+        .status-badge {
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+
+        .status-note {
+            background-color: #27ae60;
+            color: white;
+        }
+
+        .status-email {
+            background-color: #27ae60;
+            color: white;
+        }
+
+        .status-missing {
+            background-color: #e74c3c;
+            color: white;
+        }
+
+        .session-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 2rem;
+            font-size: 1.1rem;
+            color: #7f8c8d;
+        }
+
+        .error {
+            background-color: #e74c3c;
+            color: white;
+            padding: 1rem;
+            border-radius: 6px;
+            margin-bottom: 1rem;
+        }
+
+        .success {
+            background-color: #27ae60;
+            color: white;
+            padding: 1rem;
+            border-radius: 6px;
+            margin-bottom: 1rem;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+        }
+
+        .modal-content {
+            background-color: white;
+            margin: 10% auto;
+            padding: 2rem;
+            border-radius: 8px;
+            width: 90%;
+            max-width: 600px;
+            position: relative;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid #ecf0f1;
+        }
+
+        .close {
+            font-size: 2rem;
+            cursor: pointer;
+            color: #aaa;
+        }
+
+        .close:hover {
+            color: #333;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            font-size: 1rem;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #3498db;
+        }
+
+        .ai-section {
+            background: #f8f9fa;
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin-top: 1rem;
+        }
+
+        .ai-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        @media (max-width: 768px) {
+            .patient-info-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .patient-actions {
+                align-items: stretch;
+            }
+
+            .session-info {
+                grid-template-columns: 1fr;
+                gap: 0.5rem;
+            }
+
+            .ai-actions {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Patient Details</h1>
+    </div>
+
+    <div class="nav-bar">
+        <a href="index.html">← Back to Patients</a>
+        <a href="#sessions">Sessions</a>
+        <a href="#" onclick="showAddSessionModal()">Add Session</a>
+    </div>
+
+    <div class="container">
+        <!-- Messages -->
+        <div id="messages"></div>
+
+        <!-- Patient Header -->
+        <div class="patient-header">
+            <div id="patientInfo">
+                <div class="loading">Loading patient information...</div>
+            </div>
+        </div>
+
+        <!-- Sessions Section -->
+        <div class="sessions-section" id="sessions">
+            <div class="sessions-header">
+                <h2>Sessions</h2>
+                <button class="btn btn-warning" onclick="showAddSessionModal()">Add New Session</button>
+            </div>
+            <div id="sessionsList">
+                <div class="loading">Loading sessions...</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Session Modal -->
+    <div id="addSessionModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Add New Session</h3>
+                <span class="close" onclick="closeModal('addSessionModal')">&times;</span>
+            </div>
+            <form id="addSessionForm" onsubmit="addSession(event)">
+                <div class="form-group">
+                    <label class="form-label" for="sessionDate">Session Date *</label>
+                    <input type="date" class="form-input" id="sessionDate" required max="" />
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="appointmentTime">Appointment Time</label>
+                    <input type="datetime-local" class="form-input" id="appointmentTime">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="sessionNotes">Session Notes</label>
+                    <textarea class="form-input" id="sessionNotes" rows="4" 
+                              placeholder="Optional notes about the session..."></textarea>
+                </div>
+                <div style="display: flex; gap: 1rem; justify-content: flex-end;">
+                    <button type="button" class="btn btn-warning" onclick="closeModal('addSessionModal')">Cancel</button>
+                    <button type="submit" class="btn btn-success">Add Session</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Generate Note Modal -->
+    <div id="generateNoteModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Generate Progress Note</h3>
+                <span class="close" onclick="closeModal('generateNoteModal')">&times;</span>
+            </div>
+            <form id="generateNoteForm" onsubmit="generateNote(event)">
+                <div class="form-group">
+                    <label class="form-label">
+                        <input type="checkbox" id="isInitialNote"> This is an initial progress note
+                    </label>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="noteContext">Additional Context</label>
+                    <textarea class="form-input" id="noteContext" rows="6" 
+                              placeholder="Patient conversation transcript, therapist observations, assessment findings..."></textarea>
+                </div>
+                <div style="display: flex; gap: 1rem; justify-content: flex-end;">
+                    <button type="button" class="btn btn-warning" onclick="closeModal('generateNoteModal')">Cancel</button>
+                    <button type="submit" class="btn btn-success">Generate Note</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Generate Email Modal -->
+    <div id="generateEmailModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Generate Email</h3>
+                <span class="close" onclick="closeModal('generateEmailModal')">&times;</span>
+            </div>
+            <form id="generateEmailForm" onsubmit="generateEmail(event)">
+                <div class="form-group">
+                    <label class="form-label" for="emailType">Email Type *</label>
+                    <select class="form-input" id="emailType" required>
+                        <option value="follow-up">Follow-up</option>
+                        <option value="appointment">Appointment</option>
+                        <option value="progress-update">Progress Update</option>
+                        <option value="concern">Concern</option>
+                        <option value="discharge">Discharge</option>
+                        <option value="referral">Referral</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="emailRecipient">Recipient Name</label>
+                    <input type="text" class="form-input" id="emailRecipient" 
+                           placeholder="Care Coordinator">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="emailContext">Additional Context</label>
+                    <textarea class="form-input" id="emailContext" rows="6" 
+                              placeholder="Patient conversation transcript, key points to highlight, specific concerns..."></textarea>
+                </div>
+                <div style="display: flex; gap: 1rem; justify-content: flex-end;">
+                    <button type="button" class="btn btn-warning" onclick="closeModal('generateEmailModal')">Cancel</button>
+                    <button type="submit" class="btn btn-success">Generate Email</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Edit Patient Modal -->
+    <div id="editPatientModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Edit Patient</h3>
+                <span class="close" onclick="closeModal('editPatientModal')">&times;</span>
+            </div>
+            <form id="editPatientForm" onsubmit="updatePatient(event)">
+                <div class="form-group">
+                    <label class="form-label" for="editPatientName">Patient Name *</label>
+                    <input type="text" class="form-input" id="editPatientName" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="editContactPhone">Phone Number</label>
+                    <input type="tel" class="form-input" id="editContactPhone" placeholder="e.g., +1-234-567-8900">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="editContactEmail">Email Address</label>
+                    <input type="email" class="form-input" id="editContactEmail" placeholder="e.g., patient@email.com">
+                </div>
+                <div style="display: flex; gap: 1rem; justify-content: flex-end;">
+                    <button type="button" class="btn btn-warning" onclick="closeModal('editPatientModal')">Cancel</button>
+                    <button type="submit" class="btn btn-success">Update Patient</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = '/api';
+        let currentPatientId = '';
+        let currentSessionDate = '';
+
+        // Get patient ID from URL parameters
+        const urlParams = new URLSearchParams(window.location.search);
+        const patientId = urlParams.get('id');
+
+        if (!patientId) {
+            window.location.href = 'index.html';
+        } else {
+            currentPatientId = patientId;
+        }
+
+        // Load data on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            loadPatientInfo();
+            loadSessions();
+            
+            // Set max date for session date input to today
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('sessionDate').max = today;
+        });
+
+        async function loadPatientInfo() {
+            try {
+                console.log('Loading patient info for ID:', patientId);
+                const response = await fetch(`${API_BASE}/patients/${patientId}`);
+                
+                if (!response.ok) {
+                    if (response.status === 404) {
+                        throw new Error(`Patient ${patientId} not found. Please check the patient ID.`);
+                    }
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                const patient = await response.json();
+                console.log('Patient data loaded:', patient);
+                currentPatientData = patient; // Store for editing
+                displayPatientInfo(patient);
+            } catch (error) {
+                console.error('Error loading patient:', error);
+                showError(`Failed to load patient information: ${error.message}`);
+                document.getElementById('patientInfo').innerHTML = '<div class="error">Failed to load patient information</div>';
+            }
+        }
+
+        function displayPatientInfo(patient) {
+            const container = document.getElementById('patientInfo');
+            container.innerHTML = `
+                <div class="patient-info-grid">
+                    <div class="patient-details">
+                        <h1>${patient.name}</h1>
+                        <div class="patient-id">Patient ID: ${patient.patient_id}</div>
+                        
+                        <div class="contact-info">
+                            <div class="contact-item">
+                                <strong>📞 Phone:</strong> ${patient.contact_phone || 'Not provided'}
+                            </div>
+                            <div class="contact-item">
+                                <strong>📧 Email:</strong> ${patient.contact_email || 'Not provided'}
+                            </div>
+                            <div class="contact-item">
+                                <strong>📅 Created:</strong> ${new Date(patient.created_date).toLocaleDateString()}
+                            </div>
+                            <div class="contact-item">
+                                <strong>🗂️ Sessions:</strong> ${patient.sessions?.length || 0}
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="patient-actions">
+                        <button class="btn btn-primary" onclick="showEditPatientModal()">Edit Patient</button>
+                        <!--<button class="btn btn-success" onclick="showAddSessionModal()">Add Session</button>-->
+                    </div>
+                </div>
+            `;
+        }
+
+        async function loadSessions() {
+            try {
+                const response = await fetch(`${API_BASE}/patients/${patientId}/sessions`);
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                const sessions = await response.json();
+                displaySessions(sessions);
+            } catch (error) {
+                console.error('Error loading sessions:', error);
+                showError('Failed to load sessions');
+                document.getElementById('sessionsList').innerHTML = '<div class="error">Failed to load sessions</div>';
+            }
+        }
+
+        function displaySessions(sessions) {
+            const container = document.getElementById('sessionsList');
+            
+            if (sessions.length === 0) {
+                container.innerHTML = '<div style="text-align: center; padding: 2rem; color: #7f8c8d;">No sessions found for this patient</div>';
+                return;
+            }
+
+            const sessionsHtml = sessions.map(session => {
+                const sessionDate = new Date(session.session_date).toLocaleDateString();
+                const hasNote = session.progress_note_file ? true : false;
+                const hasEmails = session.email_files && session.email_files.length > 0;
+                const totalFiles = (session.audio_files?.length || 0) + (hasEmails ? session.email_files.length : 0) + (hasNote ? 1 : 0);
+
+                return `
+                    <div class="session-card" onclick="viewSession('${session.session_date}')">
+                        <div class="session-info">
+                            <div>
+                                <div class="session-date">${sessionDate}</div>
+                                <div class="session-files">${totalFiles} files</div>
+                            </div>
+                            <div>
+                                ${session.appointment_datetime ? 
+                                    `<strong>Appointment:</strong><br>${new Date(session.appointment_datetime).toLocaleString()}` : 
+                                    '<em>No appointment scheduled</em>'
+                                }
+                            </div>
+                            <div class="session-status">
+                                ${hasNote ? '<span class="status-badge status-note">Note</span>' : '<span class="status-badge status-missing">No Note</span>'}
+                                ${hasEmails ? '<span class="status-badge status-email">Email</span>' : ''}
+                            </div>
+                            <div class="session-actions" onclick="event.stopPropagation()">
+                                <button class="btn btn-primary btn-small" onclick="viewSession('${session.session_date}')">View</button>
+                                <button class="btn btn-warning btn-small" onclick="showGenerateNoteModal('${session.session_date}')">Generate Note</button>
+                                <button class="btn btn-warning btn-small" onclick="showGenerateEmailModal('${session.session_date}')">Generate Email</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            container.innerHTML = sessionsHtml;
+        }
+
+        function showAddSessionModal() {
+            document.getElementById('addSessionModal').style.display = 'block';
+        }
+
+        function showGenerateNoteModal(sessionDate) {
+            currentSessionDate = sessionDate;
+            document.getElementById('generateNoteModal').style.display = 'block';
+        }
+
+        function showGenerateEmailModal(sessionDate) {
+            currentSessionDate = sessionDate;
+            document.getElementById('generateEmailModal').style.display = 'block';
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).style.display = 'none';
+            // Clear forms
+            if (modalId === 'addSessionModal') {
+                document.getElementById('addSessionForm').reset();
+            } else if (modalId === 'generateNoteModal') {
+                document.getElementById('generateNoteForm').reset();
+            } else if (modalId === 'generateEmailModal') {
+                document.getElementById('generateEmailForm').reset();
+            } else if (modalId === 'editPatientModal') {
+                document.getElementById('editPatientForm').reset();
+            }
+        }
+
+        async function addSession(event) {
+            event.preventDefault();
+            
+            const sessionData = {
+                patient_id: currentPatientId,
+                session_date: document.getElementById('sessionDate').value,
+                appointment_datetime: document.getElementById('appointmentTime').value || null,
+                session_notes: document.getElementById('sessionNotes').value.trim() || null
+            };
+
+            try {
+                const response = await fetch(`${API_BASE}/sessions/`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(sessionData)
+                });
+
+                if (!response.ok) {
+                    const error = await response.json();
+                    console.log('API Error Response:', error);
+                    
+                    // Handle validation errors (422)
+                    if (response.status === 422 && error.detail) {
+                        if (Array.isArray(error.detail)) {
+                            // Pydantic validation errors
+                            const errorMessages = error.detail.map(err => `${err.loc.join('.')}: ${err.msg}`).join(', ');
+                            throw new Error(errorMessages);
+                        } else {
+                            throw new Error(error.detail);
+                        }
+                    }
+                    
+                    throw new Error(error.detail || error.message || 'Failed to add session');
+                }
+
+                const newSession = await response.json();
+                showSuccess(`Session for ${sessionData.session_date} added successfully!`);
+                closeModal('addSessionModal');
+                loadSessions();
+
+            } catch (error) {
+                console.error('Error adding session:', error);
+                showError(`Failed to add session: ${error.message}`);
+            }
+        }
+
+        async function generateNote(event) {
+            event.preventDefault();
+            
+            const requestData = {
+                patient_id: currentPatientId,
+                session_date: currentSessionDate,
+                is_initial: document.getElementById('isInitialNote').checked,
+                additional_context: document.getElementById('noteContext').value.trim() || null
+            };
+
+            try {
+                showSuccess('Generating progress note... This may take a moment.');
+                
+                const response = await fetch(`${API_BASE}/sessions/${currentPatientId}/${currentSessionDate}/generate-note`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(requestData)
+                });
+
+                if (!response.ok) {
+                    const error = await response.json();
+                    throw new Error(error.detail || 'Failed to generate progress note');
+                }
+
+                const result = await response.json();
+                showSuccess(`Progress note generated successfully! File saved: ${result.file_path.split('/').pop()}`);
+                closeModal('generateNoteModal');
+                loadSessions();
+
+            } catch (error) {
+                console.error('Error generating note:', error);
+                showError(`Failed to generate progress note: ${error.message}`);
+            }
+        }
+
+        async function generateEmail(event) {
+            event.preventDefault();
+            
+            const requestData = {
+                patient_id: currentPatientId,
+                session_date: currentSessionDate,
+                email_type: document.getElementById('emailType').value,
+                recipient: document.getElementById('emailRecipient').value.trim() || null,
+                additional_context: document.getElementById('emailContext').value.trim() || null
+            };
+
+            try {
+                showSuccess('Generating email... This may take a moment.');
+                
+                const response = await fetch(`${API_BASE}/sessions/${currentPatientId}/${currentSessionDate}/generate-email`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(requestData)
+                });
+
+                if (!response.ok) {
+                    const error = await response.json();
+                    throw new Error(error.detail || 'Failed to generate email');
+                }
+
+                const result = await response.json();
+                showSuccess(`${result.email_type.charAt(0).toUpperCase() + result.email_type.slice(1)} email generated successfully! File saved: ${result.file_path.split('/').pop()}`);
+                closeModal('generateEmailModal');
+                loadSessions();
+
+            } catch (error) {
+                console.error('Error generating email:', error);
+                showError(`Failed to generate email: ${error.message}`);
+            }
+        }
+
+        function viewSession(sessionDate) {
+            window.location.href = `session.html?patient=${currentPatientId}&date=${sessionDate}`;
+        }
+
+        let currentPatientData = null;
+
+        function showEditPatientModal() {
+            if (!currentPatientData) {
+                showError('Patient data not loaded yet');
+                return;
+            }
+            
+            // Pre-populate the form with current patient data
+            document.getElementById('editPatientName').value = currentPatientData.name || '';
+            document.getElementById('editContactPhone').value = currentPatientData.contact_phone || '';
+            document.getElementById('editContactEmail').value = currentPatientData.contact_email || '';
+            
+            document.getElementById('editPatientModal').style.display = 'block';
+        }
+
+        async function updatePatient(event) {
+            event.preventDefault();
+            
+            const updatedData = {
+                name: document.getElementById('editPatientName').value.trim(),
+                contact_phone: document.getElementById('editContactPhone').value.trim() || null,
+                contact_email: document.getElementById('editContactEmail').value.trim() || null
+            };
+
+            try {
+                showSuccess('Updating patient information...');
+                
+                const response = await fetch(`${API_BASE}/patients/${currentPatientId}`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(updatedData)
+                });
+
+                if (!response.ok) {
+                    const error = await response.json();
+                    throw new Error(error.detail || 'Failed to update patient');
+                }
+
+                const updatedPatient = await response.json();
+                showSuccess('Patient information updated successfully!');
+                closeModal('editPatientModal');
+                
+                // Refresh patient information display
+                loadPatientInfo();
+
+            } catch (error) {
+                console.error('Error updating patient:', error);
+                showError(`Failed to update patient: ${error.message}`);
+            }
+        }
+
+        function showError(message) {
+            const messagesDiv = document.getElementById('messages');
+            messagesDiv.innerHTML = `<div class="error">${message}</div>`;
+            setTimeout(() => messagesDiv.innerHTML = '', 5000);
+        }
+
+        function showSuccess(message) {
+            const messagesDiv = document.getElementById('messages');
+            messagesDiv.innerHTML = `<div class="success">${message}</div>`;
+            setTimeout(() => messagesDiv.innerHTML = '', 3000);
+        }
+
+        // Close modals when clicking outside
+        window.onclick = function(event) {
+            const modals = document.querySelectorAll('.modal');
+            modals.forEach(modal => {
+                if (event.target === modal) {
+                    modal.style.display = 'none';
+                }
+            });
+        }
+    </script>
+</body>
+</html>

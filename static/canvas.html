@@ -1,0 +1,1628 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Canvas - Interactive Note Generation</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/quill/1.3.7/quill.snow.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #f5f5f5;
+            color: #333;
+            line-height: 1.6;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .header {
+            background-color: #2c3e50;
+            color: white;
+            padding: 1rem 0;
+            text-align: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            z-index: 100;
+            position: relative;
+        }
+
+        .nav-bar {
+            background-color: #34495e;
+            padding: 0.5rem 0;
+            text-align: center;
+            z-index: 100;
+            position: relative;
+        }
+
+        .nav-bar a {
+            color: white;
+            text-decoration: none;
+            padding: 0.5rem 1rem;
+            margin: 0 0.5rem;
+            border-radius: 4px;
+            transition: background-color 0.3s;
+        }
+
+        .nav-bar a:hover {
+            background-color: #2c3e50;
+        }
+
+        .canvas-container {
+            display: flex;
+            height: calc(100vh - 120px);
+            min-height: 500px;
+            background: white;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Left Side - Chat Interface */
+        .chat-panel {
+            width: 50%;
+            display: flex;
+            flex-direction: column;
+            border-right: 2px solid #ecf0f1;
+            position: relative;
+        }
+
+        /* Resizer */
+        .panel-resizer {
+            width: 4px;
+            cursor: col-resize;
+            background: #ecf0f1;
+            border: none;
+            position: relative;
+            transition: background-color 0.2s;
+        }
+
+        .panel-resizer:hover {
+            background: #3498db;
+        }
+
+        .panel-resizer::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 2px;
+            height: 20px;
+            background: #bdc3c7;
+            border-radius: 2px;
+        }
+
+        .chat-header {
+            background: #f8f9fa;
+            padding: 1rem;
+            border-bottom: 1px solid #e9ecef;
+            text-align: center;
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 1rem;
+            overflow-y: auto;
+            background: #fafafa;
+        }
+
+        .message {
+            margin-bottom: 1rem;
+            display: flex;
+            animation: fadeInUp 0.3s ease-out;
+        }
+
+        .message.user {
+            justify-content: flex-end;
+        }
+
+        .message.system {
+            justify-content: flex-start;
+        }
+
+        .message-bubble {
+            max-width: 70%;
+            padding: 0.75rem 1rem;
+            border-radius: 18px;
+            word-wrap: break-word;
+        }
+
+        .message.user .message-bubble {
+            background: #3498db;
+            color: white;
+            border-bottom-right-radius: 6px;
+        }
+
+        .message.system .message-bubble {
+            background: white;
+            color: #333;
+            border: 1px solid #e9ecef;
+            border-bottom-left-radius: 6px;
+        }
+
+        .message-time {
+            font-size: 0.75rem;
+            opacity: 0.7;
+            margin-top: 0.25rem;
+        }
+
+        .chat-input-area {
+            padding: 1rem;
+            background: white;
+            border-top: 1px solid #e9ecef;
+        }
+
+        .chat-input-container {
+            display: flex;
+            gap: 0.5rem;
+            align-items: flex-end;
+        }
+
+        .chat-input {
+            flex: 1;
+            padding: 0.75rem;
+            border: 2px solid #e9ecef;
+            border-radius: 20px;
+            outline: none;
+            resize: none;
+            min-height: 40px;
+            max-height: 120px;
+            font-family: inherit;
+        }
+
+        .chat-input:focus {
+            border-color: #3498db;
+        }
+
+        .send-button {
+            padding: 0.75rem 1.5rem;
+            background: #3498db;
+            color: white;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background-color 0.3s;
+        }
+
+        .send-button:hover:not(:disabled) {
+            background: #2980b9;
+        }
+
+        .send-button:disabled {
+            background: #bdc3c7;
+            cursor: not-allowed;
+        }
+
+        /* Right Side - Rich Editor */
+        .editor-panel {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .editor-header {
+            background: #f8f9fa;
+            padding: 1rem;
+            border-bottom: 1px solid #e9ecef;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .editor-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .btn {
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+            transition: background-color 0.3s;
+        }
+
+        .btn-primary {
+            background-color: #3498db;
+            color: white;
+        }
+
+        .btn-warning {
+            background-color: #f39c12;
+            color: white;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background-color: #2980b9;
+        }
+
+        .btn-success {
+            background-color: #27ae60;
+            color: white;
+        }
+
+        .btn-success:hover:not(:disabled) {
+            background-color: #229954;
+        }
+
+        .btn:disabled {
+            background-color: #bdc3c7;
+            cursor: not-allowed;
+        }
+
+        .editor-container {
+            flex: 1;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        #editor {
+            flex: 1;
+            height: 100%;
+            overflow-y: auto;
+        }
+
+        .ql-container {
+            height: 100% !important;
+            overflow-y: auto !important;
+        }
+
+        .ql-editor {
+            font-size: 14px;
+            line-height: 1.6;
+            height: 100% !important;
+            max-height: none !important;
+            overflow-y: auto !important;
+            padding-bottom: 50px;
+        }
+
+        /* Custom scrollbar styling for editor */
+        .ql-editor::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .ql-editor::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 4px;
+        }
+
+        .ql-editor::-webkit-scrollbar-thumb {
+            background: #c1c1c1;
+            border-radius: 4px;
+        }
+
+        .ql-editor::-webkit-scrollbar-thumb:hover {
+            background: #a8a8a8;
+        }
+
+        /* Typing Animation */
+        .typing-cursor {
+            display: inline-block;
+            background-color: #333;
+            width: 2px;
+            animation: blink 1s infinite;
+        }
+
+        @keyframes blink {
+            0%, 50% { opacity: 1; }
+            51%, 100% { opacity: 0; }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .thinking-indicator {
+            display: none;
+            align-items: center;
+            padding: 0.75rem 1rem;
+            background: white;
+            border: 1px solid #e9ecef;
+            border-radius: 18px;
+            margin-bottom: 1rem;
+            max-width: 70%;
+        }
+
+        .thinking-dots {
+            display: flex;
+            gap: 4px;
+        }
+
+        .thinking-dot {
+            width: 8px;
+            height: 8px;
+            background: #bdc3c7;
+            border-radius: 50%;
+            animation: thinkingPulse 1.4s ease-in-out infinite both;
+        }
+
+        .thinking-dot:nth-child(1) { animation-delay: -0.32s; }
+        .thinking-dot:nth-child(2) { animation-delay: -0.16s; }
+
+        @keyframes thinkingPulse {
+            0%, 80%, 100% {
+                transform: scale(0);
+            }
+            40% {
+                transform: scale(1);
+            }
+        }
+
+        .generate-status {
+            display: none;
+            padding: 0.5rem 1rem;
+            background: #e8f4f8;
+            border: 1px solid #3498db;
+            border-radius: 6px;
+            margin-bottom: 1rem;
+            font-size: 0.9rem;
+            color: #2c3e50;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .canvas-container {
+                flex-direction: column;
+            }
+            
+            .chat-panel, .editor-panel {
+                width: 100%;
+                height: 50%;
+            }
+
+            .message-bubble {
+                max-width: 85%;
+            }
+        }
+
+        /* Loading state for editor */
+        .editor-loading {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(255, 255, 255, 0.9);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+        }
+
+        .editor-loading.active {
+            display: flex;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #3498db;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Modal styles */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+        }
+
+        .modal-content {
+            background-color: white;
+            margin: 10% auto;
+            padding: 2rem;
+            border-radius: 8px;
+            width: 90%;
+            max-width: 600px;
+            position: relative;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid #ecf0f1;
+        }
+
+        .close {
+            font-size: 2rem;
+            cursor: pointer;
+            color: #aaa;
+        }
+
+        .close:hover {
+            color: #333;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            font-size: 1rem;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #3498db;
+        }
+
+        /* Progress Bar Styles */
+        .progress-container {
+            margin: 1.5rem 0;
+            padding: 1rem;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border: 1px solid #e9ecef;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background-color: #e9ecef;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 0.75rem;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #3498db, #2980b9);
+            border-radius: 4px;
+            width: 0%;
+            animation: progressPulse 2s ease-in-out infinite;
+        }
+
+        @keyframes progressPulse {
+            0%, 100% { width: 0%; }
+            25% { width: 30%; }
+            50% { width: 60%; }
+            75% { width: 85%; }
+        }
+
+        .progress-text {
+            text-align: center;
+            color: #6c757d;
+            font-size: 0.9rem;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Canvas - Interactive Note Generation</h1>
+    </div>
+
+    <div class="nav-bar">
+        <a href="#" onclick="goBackToSession()">← Back to Session</a>
+        <a href="index.html">Patients</a>
+        <a href="#" onclick="clearChat()">Clear Chat</a>
+    </div>
+
+    <div class="canvas-container">
+        <!-- Left Panel - Chat Interface -->
+        <div class="chat-panel" id="chatPanel">
+            <div class="chat-header">
+                <h3>Chat with Canvas Agent</h3>
+                <p style="font-size: 0.9rem; color: #7f8c8d; margin-top: 0.5rem;">
+                    Ask questions about the note or request modifications
+                </p>
+            </div>
+
+            <div class="chat-messages" id="chatMessages">
+                <!-- Messages will be dynamically added here -->
+            </div>
+
+            <div class="thinking-indicator" id="thinkingIndicator">
+                <span style="margin-right: 8px;">Agent is thinking</span>
+                <div class="thinking-dots">
+                    <div class="thinking-dot"></div>
+                    <div class="thinking-dot"></div>
+                    <div class="thinking-dot"></div>
+                </div>
+            </div>
+
+            <div class="chat-input-area">
+                <div class="generate-status" id="generateStatus">
+                    Generating note content...
+                </div>
+                <div class="chat-input-container">
+                    <textarea 
+                        id="chatInput" 
+                        class="chat-input" 
+                        placeholder="Ask about the note, request changes, or provide additional context..."
+                        rows="1"></textarea>
+                    <button id="sendButton" class="send-button" onclick="sendMessage()">Send</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Panel Resizer -->
+        <div class="panel-resizer" id="panelResizer"></div>
+
+        <!-- Right Panel - Rich Text Editor -->
+        <div class="editor-panel" id="editorPanel">
+            <div class="editor-header">
+                <div>
+                    <h3>Generated Note</h3>
+                    <p style="font-size: 0.8rem; color: #7f8c8d; margin: 0;">
+                        Edit the generated content as needed
+                    </p>
+                </div>
+                <div class="editor-actions">
+                    <button class="btn btn-primary" onclick="showGenerateNoteModal()" id="generateButton">
+                        Generate Note
+                    </button>
+                    <button class="btn btn-warning" onclick="showGenerateEmailModal()" id="generateEmailButton">
+                        Generate Email
+                    </button>
+                    <button class="btn btn-success" onclick="saveNote()" id="saveButton" disabled>
+                        Save Note
+                    </button>
+                    <button class="btn btn-success" onclick="saveEmail()" id="saveEmailButton" disabled>
+                        Save Email
+                    </button>
+                </div>
+            </div>
+
+            <div class="editor-container">
+                <div id="editor"></div>
+                <div class="editor-loading" id="editorLoading">
+                    <div class="spinner"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Generate Note Modal -->
+    <div id="generateNoteModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Generate Progress Note</h3>
+                <span class="close" onclick="closeModal('generateNoteModal')">&times;</span>
+            </div>
+            <form id="generateNoteForm" onsubmit="generateNote(event)">
+                <div class="form-group">
+                    <label class="form-label">
+                        <input type="checkbox" id="isInitialNote"> This is an initial progress note
+                    </label>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="noteContext">Context & Conversation</label>
+                    <textarea class="form-input" id="noteContext" rows="8" 
+                              placeholder="Paste conversation transcript, assessment findings, treatment observations...
+                              
+Example:
+Patient reported improved mobility since last session. Range of motion exercises completed without difficulty. Patient able to walk 50 meters without assistance. No complaints of pain during treatment."></textarea>
+                </div>
+                <!-- Progress Bar (hidden by default) -->
+                <div id="generateNoteProgress" class="progress-container" style="display: none;">
+                    <div class="progress-bar">
+                        <div class="progress-fill"></div>
+                    </div>
+                    <div class="progress-text">Generating progress note... This may take a moment.</div>
+                </div>
+                
+                <div style="display: flex; gap: 1rem; justify-content: flex-end;">
+                    <button type="button" class="btn btn-warning" onclick="closeModal('generateNoteModal')">Cancel</button>
+                    <button type="submit" class="btn btn-success" id="generateNoteButton">Generate Note</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Generate Email Modal -->
+    <div id="generateEmailModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Generate Email</h3>
+                <span class="close" onclick="closeModal('generateEmailModal')">&times;</span>
+            </div>
+            <form id="generateEmailForm" onsubmit="generateEmail(event)">
+                <div class="form-group">
+                    <label class="form-label" for="emailType">Email Type *</label>
+                    <select class="form-input" id="emailType" required>
+                        <option value="follow-up">Follow-up Email</option>
+                        <option value="progress-update">Progress Update</option>
+                        <option value="appointment">Appointment Related</option>
+                        <option value="concern">Concern/Issue</option>
+                        <option value="discharge">Discharge Summary</option>
+                        <option value="referral">Referral Request</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="emailRecipient">Recipient Name</label>
+                    <input type="text" class="form-input" id="emailRecipient" 
+                           placeholder="e.g., Dr. Smith, Care Coordinator">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="emailContext">Context & Key Points</label>
+                    <textarea class="form-input" id="emailContext" rows="8" 
+                              placeholder="Provide context for the email - session highlights, concerns, progress updates...
+                              
+Example:
+Patient showed significant improvement in balance tests today. Completed full range of motion exercises. Ready to progress to next phase of treatment. Recommend continuing twice weekly sessions."></textarea>
+                </div>
+                <!-- Progress Bar (hidden by default) -->
+                <div id="generateEmailProgress" class="progress-container" style="display: none;">
+                    <div class="progress-bar">
+                        <div class="progress-fill"></div>
+                    </div>
+                    <div class="progress-text">Generating email... This may take a moment.</div>
+                </div>
+                
+                <div style="display: flex; gap: 1rem; justify-content: flex-end;">
+                    <button type="button" class="btn btn-warning" onclick="closeModal('generateEmailModal')">Cancel</button>
+                    <button type="submit" class="btn btn-success" id="generateEmailButton">Generate Email</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Include Quill.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/quill/1.3.7/quill.min.js"></script>
+    
+    <script>
+        // Global variables
+        const API_BASE = '/api';
+        let currentPatientId = '';
+        let currentSessionDate = '';
+        let quillEditor;
+        let chatHistory = [];
+        let isGenerating = false;
+        let lastIsInitialNoteChoice = null; // Remember the last checkbox state (null = never set)
+
+        // Get patient ID and session date from URL parameters
+        const urlParams = new URLSearchParams(window.location.search);
+        const patientId = urlParams.get('patient');
+        const sessionDate = urlParams.get('date');
+
+        if (!patientId || !sessionDate) {
+            window.location.href = 'index.html';
+        } else {
+            currentPatientId = patientId;
+            currentSessionDate = sessionDate;
+        }
+
+        // Initialize page
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeEditor();
+            initializeChatInput();
+            loadSessionContext();
+            addInitialMessage();
+            initializePanelResizer();
+        });
+
+        function initializeEditor() {
+            quillEditor = new Quill('#editor', {
+                theme: 'snow',
+                placeholder: 'Generated note content will appear here...',
+                modules: {
+                    toolbar: [
+                        [{ 'header': [1, 2, 3, false] }],
+                        ['bold', 'italic', 'underline'],
+                        [{ 'list': 'ordered'}, { 'list': 'bullet' }],
+                        ['clean']
+                    ]
+                }
+            });
+
+            // Enable save button when content changes
+            quillEditor.on('text-change', function(delta, oldDelta, source) {
+                if (source === 'user') {
+                    document.getElementById('saveButton').disabled = false;
+                }
+            });
+
+            // Ensure proper scrolling behavior for long content
+            setTimeout(() => {
+                const editorElement = document.querySelector('.ql-editor');
+                if (editorElement) {
+                    editorElement.style.overflow = 'auto';
+                    editorElement.style.height = '100%';
+                }
+            }, 100);
+        }
+
+        function initializeChatInput() {
+            const chatInput = document.getElementById('chatInput');
+            const sendButton = document.getElementById('sendButton');
+
+            // Auto-resize textarea
+            chatInput.addEventListener('input', function() {
+                this.style.height = 'auto';
+                this.style.height = Math.min(this.scrollHeight, 120) + 'px';
+                
+                // Enable/disable send button
+                sendButton.disabled = !this.value.trim();
+            });
+
+            // Send on Enter (but allow Shift+Enter for new lines)
+            chatInput.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    sendMessage();
+                }
+            });
+        }
+
+        async function loadSessionContext() {
+            try {
+                const response = await fetch(`${API_BASE}/sessions/${currentPatientId}/${currentSessionDate}`);
+                if (response.ok) {
+                    const session = await response.json();
+                    // Store session context for the canvas agent
+                    window.sessionContext = session;
+                }
+            } catch (error) {
+                console.error('Error loading session context:', error);
+            }
+        }
+
+        function addInitialMessage() {
+            const welcomeMessage = {
+                role: 'system',
+                content: 'Hello! I\'m your Canvas Agent. I can help you generate and refine progress notes based on your session data and conversations. Click "Generate Note" to start, or ask me any questions about the note content.',
+                timestamp: new Date()
+            };
+            
+            addMessageToChat(welcomeMessage);
+        }
+
+        function addMessageToChat(message) {
+            const chatMessages = document.getElementById('chatMessages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${message.role}`;
+            
+            const timestamp = new Date(message.timestamp).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+            
+            messageDiv.innerHTML = `
+                <div class="message-bubble">
+                    <div>${message.content}</div>
+                    <div class="message-time">${timestamp}</div>
+                </div>
+            `;
+            
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+            
+            // Add to chat history
+            chatHistory.push(message);
+        }
+
+        async function sendMessage() {
+            const chatInput = document.getElementById('chatInput');
+            const message = chatInput.value.trim();
+            
+            if (!message || isGenerating) return;
+            
+            // Add user message to chat
+            const userMessage = {
+                role: 'user',
+                content: message,
+                timestamp: new Date()
+            };
+            addMessageToChat(userMessage);
+            
+            // Clear input
+            chatInput.value = '';
+            chatInput.style.height = 'auto';
+            document.getElementById('sendButton').disabled = true;
+            
+            // Show thinking indicator
+            showThinkingIndicator(true);
+            
+            try {
+                // Get current note content from editor (both HTML and plain text)
+                const currentNoteHtml = quillEditor.root.innerHTML;
+                const currentNotePlainText = quillEditor.getText();
+                
+                console.log('Sending current note content to agent:', {
+                    html_length: currentNoteHtml.length,
+                    text_length: currentNotePlainText.length,
+                    preview: currentNotePlainText.substring(0, 200)
+                });
+                
+                // Check if the user is requesting a complete note generation/regeneration
+                const shouldGenerateNote = detectNoteGenerationRequest(message, currentNotePlainText);
+                
+                if (shouldGenerateNote) {
+                    console.log('Message detected as note generation request, routing to note agents');
+                    await handleNoteGeneration(message, userMessage);
+                    return;
+                }
+                
+                // Debug logging
+                console.log('Sending chat request with checkbox preference:', lastIsInitialNoteChoice);
+                
+                // Send to canvas agent for regular chat interaction
+                const response = await fetch(`${API_BASE}/canvas/chat`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        patient_id: currentPatientId,
+                        session_date: currentSessionDate,
+                        message: message,
+                        chat_history: chatHistory.slice(-10), // Send last 10 messages for context
+                        current_note_content: currentNotePlainText, // Send plain text for agent processing
+                        current_note_html: currentNoteHtml, // Send HTML for potential preservation
+                        is_initial_note_preference: lastIsInitialNoteChoice // Send the remembered checkbox state
+                    })
+                });
+
+                if (!response.ok) {
+                    throw new Error('Failed to get response from canvas agent');
+                }
+
+                const result = await response.json();
+                console.log('Canvas agent response:', result);
+                
+                // Add agent response to chat
+                const agentMessage = {
+                    role: 'system',
+                    content: result.response,
+                    timestamp: new Date()
+                };
+                addMessageToChat(agentMessage);
+
+                // Update note content if agent provided updated content
+                if (result.updated_note_content && result.updated_note_content.trim()) {
+                    console.log('Agent provided updated note content, refreshing editor...');
+                    
+                    // Show loading state
+                    const editorLoading = document.getElementById('editorLoading');
+                    editorLoading.classList.add('active');
+                    
+                    // Clear current content
+                    quillEditor.setContents([]);
+                    
+                    // Add a small delay to show the clearing effect
+                    await new Promise(resolve => setTimeout(resolve, 300));
+                    
+                    // Stream the updated content into the editor
+                    await typeTextIntoEditor(result.updated_note_content);
+                    
+                    // Hide loading state
+                    editorLoading.classList.remove('active');
+                    
+                    // Enable save button since content has been modified
+                    document.getElementById('saveButton').disabled = false;
+                } else {
+                    console.log('No updated note content from agent');
+                }
+
+            } catch (error) {
+                console.error('Error sending message:', error);
+                const errorMessage = {
+                    role: 'system',
+                    content: 'Sorry, I encountered an error processing your message. Please try again.',
+                    timestamp: new Date()
+                };
+                addMessageToChat(errorMessage);
+            } finally {
+                showThinkingIndicator(false);
+            }
+        }
+
+        function detectNoteGenerationRequest(message, currentNoteContent) {
+            /**
+             * Detect if the user is requesting a complete note generation/regeneration
+             * rather than just a conversation update.
+             */
+            const messageLower = message.toLowerCase();
+            
+            // Keywords that indicate a request for new/complete note generation
+            const noteGenerationKeywords = [
+                'generate a new note',
+                'create a new note',
+                'start over with the note',
+                'regenerate the note',
+                'create a fresh note',
+                'write a new progress note',
+                'generate a complete note',
+                'start from scratch',
+                'create initial note',
+                'create subsequent note'
+            ];
+            
+            // Additional patterns that suggest complete regeneration
+            const regenerationPatterns = [
+                'rewrite the entire note',
+                'start the note over',
+                'completely redo the note',
+                'generate from scratch',
+                'new note based on'
+            ];
+            
+            // Check for direct generation requests
+            const hasGenerationKeyword = noteGenerationKeywords.some(keyword => 
+                messageLower.includes(keyword)
+            );
+            
+            const hasRegenerationPattern = regenerationPatterns.some(pattern =>
+                messageLower.includes(pattern)
+            );
+            
+            // Also check if the note is currently empty and user is asking to create/generate content
+            const isNoteEmpty = !currentNoteContent || currentNoteContent.trim().length < 50;
+            const isRequestingContent = messageLower.includes('generate') || 
+                                      messageLower.includes('create') || 
+                                      messageLower.includes('write');
+            
+            const shouldGenerate = hasGenerationKeyword || hasRegenerationPattern || 
+                                 (isNoteEmpty && isRequestingContent);
+            
+            console.log('Note generation detection:', {
+                message: message.substring(0, 100),
+                hasGenerationKeyword,
+                hasRegenerationPattern,
+                isNoteEmpty,
+                isRequestingContent,
+                shouldGenerate
+            });
+            
+            return shouldGenerate;
+        }
+        
+        async function handleNoteGeneration(message, userMessage) {
+            /**
+             * Handle note generation requests by calling the appropriate note agent
+             */
+            try {
+                // Determine if this should be an initial or subsequent note
+                // First priority: Use the remembered checkbox preference
+                let isInitialNote = lastIsInitialNoteChoice;
+                
+                // Fallback: Check chat history and message content for clues if no preference stored
+                if (lastIsInitialNoteChoice === undefined || lastIsInitialNoteChoice === null) {
+                    const messageLower = message.toLowerCase();
+                    isInitialNote = messageLower.includes('initial') || 
+                                   messageLower.includes('first') ||
+                                   messageLower.includes('baseline') ||
+                                   (chatHistory.length <= 2); // Very early in conversation
+                }
+                
+                // Extract any additional context from the message
+                let additionalContext = '';
+                if (message.length > 50) {
+                    // If the message is long, use it as additional context
+                    additionalContext = message;
+                } else {
+                    // Ask for context in the chat if needed
+                    const contextMessage = {
+                        role: 'system',
+                        content: `I'll generate a ${isInitialNote ? 'initial' : 'subsequent'} progress note for you. The specialized note agent will use the session files and any conversation context.`,
+                        timestamp: new Date()
+                    };
+                    addMessageToChat(contextMessage);
+                }
+                
+                console.log('Routing to note generation:', {
+                    isInitialNote,
+                    additionalContext: additionalContext.substring(0, 200)
+                });
+                
+                // Show loading state
+                const editorLoading = document.getElementById('editorLoading');
+                editorLoading.classList.add('active');
+                
+                // Clear current content
+                quillEditor.setContents([]);
+                
+                // Call the generate-note endpoint which handles routing to appropriate agent
+                const response = await fetch(`${API_BASE}/canvas/generate-note`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        patient_id: currentPatientId,
+                        session_date: currentSessionDate,
+                        is_initial: isInitialNote,
+                        additional_context: additionalContext || null,
+                        chat_history: chatHistory.slice(-10),
+                        is_initial_note_preference: lastIsInitialNoteChoice // Send the actual checkbox preference
+                    })
+                });
+                
+                if (!response.ok) {
+                    const error = await response.json();
+                    throw new Error(error.detail || 'Failed to generate progress note');
+                }
+                
+                const result = await response.json();
+                console.log('Note generation response:', result);
+                
+                // Add system message about generation
+                const agentType = isInitialNote ? 'Initial Note' : 'Subsequent Note';
+                const genMessage = {
+                    role: 'system',
+                    content: `I've generated a ${isInitialNote ? 'initial' : 'subsequent'} progress note using the specialized ${agentType} Agent. The content is now being displayed in the editor.`,
+                    timestamp: new Date()
+                };
+                addMessageToChat(genMessage);
+                
+                // Type the generated content into the editor
+                const noteContent = result.note_content || result.content || '';
+                if (noteContent && noteContent.trim()) {
+                    await typeTextIntoEditor(noteContent);
+                } else {
+                    quillEditor.insertText(0, 'Progress note generated successfully, but content appears to be empty.');
+                }
+                
+                // Enable save button
+                document.getElementById('saveButton').disabled = false;
+                
+                // Hide loading state
+                editorLoading.classList.remove('active');
+                
+            } catch (error) {
+                console.error('Error in note generation:', error);
+                const errorMessage = {
+                    role: 'system',
+                    content: `Sorry, I encountered an error generating the progress note: ${error.message}`,
+                    timestamp: new Date()
+                };
+                addMessageToChat(errorMessage);
+                
+                // Hide loading state
+                const editorLoading = document.getElementById('editorLoading');
+                editorLoading.classList.remove('active');
+            }
+        }
+
+        function initializePanelResizer() {
+            const resizer = document.getElementById('panelResizer');
+            const chatPanel = document.getElementById('chatPanel');
+            const editorPanel = document.getElementById('editorPanel');
+            const container = document.querySelector('.canvas-container');
+            let isResizing = false;
+
+            resizer.addEventListener('mousedown', function(e) {
+                isResizing = true;
+                document.addEventListener('mousemove', handleMouseMove);
+                document.addEventListener('mouseup', handleMouseUp);
+                container.style.userSelect = 'none';
+                e.preventDefault();
+            });
+
+            function handleMouseMove(e) {
+                if (!isResizing) return;
+
+                const containerRect = container.getBoundingClientRect();
+                const newLeftWidth = ((e.clientX - containerRect.left) / containerRect.width) * 100;
+                
+                // Constrain between 20% and 80%
+                if (newLeftWidth >= 20 && newLeftWidth <= 80) {
+                    chatPanel.style.width = `${newLeftWidth}%`;
+                    // editorPanel flex: 1 automatically takes remaining space
+                }
+            }
+
+            function handleMouseUp() {
+                isResizing = false;
+                container.style.userSelect = '';
+                document.removeEventListener('mousemove', handleMouseMove);
+                document.removeEventListener('mouseup', handleMouseUp);
+            }
+        }
+
+        function showGenerateNoteModal() {
+            // Restore the last checkbox state (default to false if never set)
+            document.getElementById('isInitialNote').checked = lastIsInitialNoteChoice === true;
+            document.getElementById('generateNoteModal').style.display = 'block';
+        }
+
+        function showGenerateEmailModal() {
+            document.getElementById('generateEmailModal').style.display = 'block';
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).style.display = 'none';
+        }
+
+        async function generateNote(event) {
+            event.preventDefault();
+            
+            if (isGenerating) return;
+            
+            // Remember the checkbox state for next time
+            lastIsInitialNoteChoice = document.getElementById('isInitialNote').checked;
+            
+            const requestData = {
+                patient_id: currentPatientId,
+                session_date: currentSessionDate,
+                is_initial: lastIsInitialNoteChoice,
+                additional_context: document.getElementById('noteContext').value.trim() || null,
+                chat_history: chatHistory
+            };
+
+            // Get UI elements
+            const progressContainer = document.getElementById('generateNoteProgress');
+            const generateButton = document.getElementById('generateNoteButton');
+            const cancelButton = progressContainer.parentElement.querySelector('.btn-warning');
+            const formElements = document.querySelectorAll('#generateNoteForm input, #generateNoteForm textarea');
+            const editorLoading = document.getElementById('editorLoading');
+
+            try {
+                isGenerating = true;
+                
+                // Show progress bar and disable form
+                progressContainer.style.display = 'block';
+                generateButton.disabled = true;
+                cancelButton.disabled = true;
+                generateButton.textContent = 'Generating...';
+                editorLoading.classList.add('active');
+                
+                // Disable form inputs
+                formElements.forEach(element => element.disabled = true);
+                
+                // Clear current editor content
+                quillEditor.setContents([]);
+                
+                // Call the canvas generate note endpoint which handles both initial and subsequent
+                const endpoint = `${API_BASE}/canvas/generate-note`;
+                
+                const response = await fetch(endpoint, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(requestData)
+                });
+
+                if (!response.ok) {
+                    const error = await response.json();
+                    throw new Error(error.detail || 'Failed to generate progress note');
+                }
+
+                const result = await response.json();
+                
+                // Debug: Log the response structure
+                console.log('Canvas note generation response:', result);
+                
+                // Extract note content from response - the canvas API returns it as note_content
+                let noteContent = '';
+                if (result.note_content) {
+                    noteContent = result.note_content;
+                } else if (result.content) {
+                    noteContent = result.content;
+                } else if (typeof result === 'string') {
+                    noteContent = result;
+                } else {
+                    console.error('Unexpected response structure:', result);
+                    noteContent = 'Note generated successfully but content format is unexpected. Check console for details.';
+                }
+                
+                // Debug: Log the extracted content
+                console.log('Extracted note content:', noteContent);
+                
+                // Add system message about generation
+                const agentType = requestData.is_initial ? 'Initial Note' : 'Subsequent Note';
+                const genMessage = {
+                    role: 'system',
+                    content: `I've generated a ${requestData.is_initial ? 'initial' : 'subsequent'} progress note using the specialized ${agentType} Agent. The content is now being displayed in the editor with a typing effect.`,
+                    timestamp: new Date()
+                };
+                addMessageToChat(genMessage);
+
+                // Type the generated content into the editor
+                if (noteContent && noteContent.trim()) {
+                    await typeTextIntoEditor(noteContent);
+                } else {
+                    // Fallback: insert a simple message
+                    quillEditor.insertText(0, 'Progress note generated successfully, but content appears to be empty.');
+                }
+                
+                // Enable save button
+                document.getElementById('saveButton').disabled = false;
+                
+                // Close modal
+                closeModal('generateNoteModal');
+
+            } catch (error) {
+                console.error('Error generating note:', error);
+                const errorMessage = {
+                    role: 'system',
+                    content: `Sorry, I encountered an error generating the progress note: ${error.message}`,
+                    timestamp: new Date()
+                };
+                addMessageToChat(errorMessage);
+            } finally {
+                // Hide progress bar and re-enable form
+                isGenerating = false;
+                progressContainer.style.display = 'none';
+                generateButton.disabled = false;
+                cancelButton.disabled = false;
+                generateButton.textContent = 'Generate Note';
+                editorLoading.classList.remove('active');
+                
+                // Re-enable form inputs
+                formElements.forEach(element => element.disabled = false);
+            }
+        }
+
+        async function generateEmail(event) {
+            event.preventDefault();
+            
+            const requestData = {
+                patient_id: currentPatientId,
+                session_date: currentSessionDate,
+                email_type: document.getElementById('emailType').value,
+                recipient: document.getElementById('emailRecipient').value.trim() || null,
+                additional_context: document.getElementById('emailContext').value.trim() || null
+            };
+
+            // Get UI elements
+            const progressContainer = document.getElementById('generateEmailProgress');
+            const generateButton = document.getElementById('generateEmailButton');
+            const cancelButton = progressContainer.parentElement.querySelector('.btn-warning');
+            const formElements = document.querySelectorAll('#generateEmailForm input, #generateEmailForm textarea, #generateEmailForm select');
+            const editorLoading = document.getElementById('editorLoading');
+
+            try {
+                // Show progress bar and disable form
+                progressContainer.style.display = 'block';
+                generateButton.disabled = true;
+                cancelButton.disabled = true;
+                generateButton.textContent = 'Generating...';
+                editorLoading.classList.add('active');
+                
+                // Disable form inputs
+                formElements.forEach(element => element.disabled = true);
+                
+                // Clear current editor content
+                quillEditor.setContents([]);
+                
+                // Call the canvas generate email endpoint
+                const response = await fetch(`${API_BASE}/canvas/generate-email`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(requestData)
+                });
+
+                if (!response.ok) {
+                    const error = await response.json();
+                    throw new Error(error.detail || 'Failed to generate email');
+                }
+
+                const result = await response.json();
+                
+                // Debug: Log the response structure
+                console.log('Canvas email generation response:', result);
+                
+                // Extract email content from response
+                let emailContent = '';
+                if (result.email_content) {
+                    emailContent = result.email_content;
+                } else if (result.content) {
+                    emailContent = result.content;
+                } else if (typeof result === 'string') {
+                    emailContent = result;
+                } else {
+                    console.error('Unexpected response structure:', result);
+                    emailContent = 'Email generated successfully but content format is unexpected. Check console for details.';
+                }
+                
+                // Debug: Log the extracted content
+                console.log('Extracted email content:', emailContent);
+                
+                // Add system message about generation
+                const emailType = requestData.email_type;
+                const genMessage = {
+                    role: 'system',
+                    content: `I've generated a ${emailType} email using the Email Agent. The content is now being displayed in the editor with a typing effect.`,
+                    timestamp: new Date()
+                };
+                addMessageToChat(genMessage);
+
+                // Type the generated content into the editor
+                if (emailContent && emailContent.trim()) {
+                    await typeTextIntoEditor(emailContent);
+                } else {
+                    // Fallback: insert a simple message
+                    quillEditor.insertText(0, 'Email generated successfully, but content appears to be empty.');
+                }
+                
+                // Enable save email button
+                document.getElementById('saveEmailButton').disabled = false;
+                
+                // Close modal
+                closeModal('generateEmailModal');
+
+            } catch (error) {
+                console.error('Error generating email:', error);
+                const errorMessage = {
+                    role: 'system',
+                    content: `Sorry, I encountered an error generating the email: ${error.message}`,
+                    timestamp: new Date()
+                };
+                addMessageToChat(errorMessage);
+            } finally {
+                // Hide progress bar and re-enable form
+                progressContainer.style.display = 'none';
+                generateButton.disabled = false;
+                cancelButton.disabled = false;
+                generateButton.textContent = 'Generate Email';
+                editorLoading.classList.remove('active');
+                
+                // Re-enable form inputs
+                formElements.forEach(element => element.disabled = false);
+            }
+        }
+
+        async function saveEmail() {
+            const saveButton = document.getElementById('saveEmailButton');
+            const emailContent = quillEditor.root.innerHTML;
+            
+            try {
+                saveButton.disabled = true;
+                saveButton.textContent = 'Saving...';
+                
+                const response = await fetch(`${API_BASE}/canvas/save-email`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        patient_id: currentPatientId,
+                        session_date: currentSessionDate,
+                        email_content: emailContent,
+                        plain_text: quillEditor.getText()
+                    })
+                });
+
+                if (!response.ok) {
+                    throw new Error('Failed to save email');
+                }
+
+                const result = await response.json();
+                
+                // Add confirmation message to chat
+                const saveMessage = {
+                    role: 'system',
+                    content: `Email saved successfully as: ${result.file_name}`,
+                    timestamp: new Date()
+                };
+                addMessageToChat(saveMessage);
+                
+                saveButton.textContent = 'Saved!';
+                setTimeout(() => {
+                    saveButton.textContent = 'Save Email';
+                    saveButton.disabled = true;
+                }, 2000);
+
+            } catch (error) {
+                console.error('Error saving email:', error);
+                const errorMessage = {
+                    role: 'system',
+                    content: 'Failed to save the email. Please try again.',
+                    timestamp: new Date()
+                };
+                addMessageToChat(errorMessage);
+                
+                saveButton.disabled = false;
+                saveButton.textContent = 'Save Email';
+            }
+        }
+
+        async function typeTextIntoEditor(content) {
+            return new Promise((resolve) => {
+                // Parse markdown content and insert with proper formatting
+                const lines = content.split('\n');
+                let currentIndex = 0;
+                
+                function typeNextLine() {
+                    if (currentIndex < lines.length) {
+                        const line = lines[currentIndex].trim();
+                        const currentLength = quillEditor.getLength();
+                        
+                        if (line === '') {
+                            // Empty line
+                            quillEditor.insertText(currentLength - 1, '\n');
+                        } else if (line.startsWith('# ')) {
+                            // Header 1
+                            quillEditor.insertText(currentLength - 1, line.substring(2), { 'header': 1 });
+                            quillEditor.insertText(quillEditor.getLength() - 1, '\n');
+                        } else if (line.startsWith('## ')) {
+                            // Header 2
+                            quillEditor.insertText(currentLength - 1, line.substring(3), { 'header': 2 });
+                            quillEditor.insertText(quillEditor.getLength() - 1, '\n');
+                        } else if (line.startsWith('### ')) {
+                            // Header 3
+                            quillEditor.insertText(currentLength - 1, line.substring(4), { 'header': 3 });
+                            quillEditor.insertText(quillEditor.getLength() - 1, '\n');
+                        } else if (line.startsWith('- ') || line.startsWith('* ')) {
+                            // Bullet point
+                            quillEditor.insertText(currentLength - 1, line.substring(2), { 'list': 'bullet' });
+                            quillEditor.insertText(quillEditor.getLength() - 1, '\n');
+                        } else if (/^\d+\./.test(line)) {
+                            // Numbered list
+                            const text = line.replace(/^\d+\.\s*/, '');
+                            quillEditor.insertText(currentLength - 1, text, { 'list': 'ordered' });
+                            quillEditor.insertText(quillEditor.getLength() - 1, '\n');
+                        } else {
+                            // Regular paragraph - handle inline formatting
+                            insertFormattedText(line);
+                            quillEditor.insertText(quillEditor.getLength() - 1, '\n');
+                        }
+                        
+                        currentIndex++;
+                        
+                        // Auto-scroll to bottom to show new content
+                        const editorElement = document.querySelector('.ql-editor');
+                        if (editorElement) {
+                            editorElement.scrollTop = editorElement.scrollHeight;
+                        }
+                        
+                        // Delay between lines to simulate typing
+                        const delay = Math.random() * 80 + 30;
+                        setTimeout(typeNextLine, delay);
+                    } else {
+                        // Final scroll to ensure all content is visible
+                        const editorElement = document.querySelector('.ql-editor');
+                        if (editorElement) {
+                            editorElement.scrollTop = editorElement.scrollHeight;
+                        }
+                        resolve();
+                    }
+                }
+                
+                typeNextLine();
+            });
+        }
+
+        function insertFormattedText(text) {
+            const currentLength = quillEditor.getLength();
+            let position = currentLength - 1;
+            
+            // Simple bold formatting with **text**
+            const parts = text.split(/(\*\*.*?\*\*)/);
+            
+            parts.forEach(part => {
+                if (part.startsWith('**') && part.endsWith('**')) {
+                    // Bold text
+                    const boldText = part.substring(2, part.length - 2);
+                    quillEditor.insertText(position, boldText, { 'bold': true });
+                    position += boldText.length;
+                } else if (part) {
+                    // Regular text
+                    quillEditor.insertText(position, part);
+                    position += part.length;
+                }
+            });
+        }
+
+        async function saveNote() {
+            const saveButton = document.getElementById('saveButton');
+            const noteContent = quillEditor.root.innerHTML;
+            
+            try {
+                saveButton.disabled = true;
+                saveButton.textContent = 'Saving...';
+                
+                const response = await fetch(`${API_BASE}/canvas/save-note`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        patient_id: currentPatientId,
+                        session_date: currentSessionDate,
+                        note_content: noteContent,
+                        plain_text: quillEditor.getText()
+                    })
+                });
+
+                if (!response.ok) {
+                    throw new Error('Failed to save note');
+                }
+
+                const result = await response.json();
+                
+                // Add confirmation message to chat
+                const saveMessage = {
+                    role: 'system',
+                    content: `Note saved successfully as: ${result.file_name}`,
+                    timestamp: new Date()
+                };
+                addMessageToChat(saveMessage);
+                
+                saveButton.textContent = 'Saved!';
+                setTimeout(() => {
+                    saveButton.textContent = 'Save Note';
+                    saveButton.disabled = true;
+                }, 2000);
+
+            } catch (error) {
+                console.error('Error saving note:', error);
+                const errorMessage = {
+                    role: 'system',
+                    content: 'Failed to save the note. Please try again.',
+                    timestamp: new Date()
+                };
+                addMessageToChat(errorMessage);
+                
+                saveButton.disabled = false;
+                saveButton.textContent = 'Save Note';
+            }
+        }
+
+        function showThinkingIndicator(show) {
+            const indicator = document.getElementById('thinkingIndicator');
+            indicator.style.display = show ? 'flex' : 'none';
+        }
+
+        function clearChat() {
+            if (confirm('Are you sure you want to clear the chat history?')) {
+                document.getElementById('chatMessages').innerHTML = '';
+                chatHistory = [];
+                addInitialMessage();
+            }
+        }
+
+        function goBackToSession() {
+            window.location.href = `session.html?patient=${currentPatientId}&date=${currentSessionDate}`;
+        }
+
+        // Close modals when clicking outside
+        window.onclick = function(event) {
+            const modals = document.querySelectorAll('.modal');
+            modals.forEach(modal => {
+                if (event.target === modal) {
+                    modal.style.display = 'none';
+                }
+            });
+        }
+    </script>
+</body>
+</html>

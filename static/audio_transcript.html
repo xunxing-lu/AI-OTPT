@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Audio Transcript - Physiotherapy Management</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #f5f5f5;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .header {
+            background-color: #2c3e50;
+            color: white;
+            padding: 1rem 0;
+            text-align: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .nav-bar {
+            background-color: #34495e;
+            padding: 0.5rem 0;
+            text-align: center;
+        }
+
+        .nav-bar a {
+            color: white;
+            text-decoration: none;
+            padding: 0.5rem 1rem;
+            margin: 0 0.5rem;
+            border-radius: 4px;
+            transition: background-color 0.3s;
+        }
+
+        .nav-bar a:hover {
+            background-color: #2c3e50;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .transcript-header {
+            background: white;
+            padding: 2rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+        }
+
+        .transcript-content {
+            display: grid;
+            grid-template-rows: 1fr auto;
+            gap: 2rem;
+            height: calc(100vh - 250px);
+        }
+
+        .timeline-section {
+            background: white;
+            padding: 2rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            overflow-y: auto;
+        }
+
+        .audio-section {
+            background: white;
+            padding: 2rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            min-height: 200px;
+        }
+
+        .timeline-item {
+            padding: 1rem;
+            margin-bottom: 1rem;
+            border-left: 4px solid #3498db;
+            background: #f8f9fa;
+            border-radius: 0 8px 8px 0;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .timeline-item:hover {
+            background: #e9ecef;
+            border-left-color: #2980b9;
+        }
+
+        .timeline-item.highlighted {
+            background: #fff3cd;
+            border-left-color: #f39c12;
+            box-shadow: 0 2px 8px rgba(243, 156, 18, 0.2);
+        }
+
+        .timeline-time {
+            font-weight: bold;
+            color: #2c3e50;
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .timeline-text {
+            color: #495057;
+            line-height: 1.5;
+        }
+
+        .audio-controls {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .audio-player {
+            width: 100%;
+        }
+
+        .waveform-container {
+            margin-top: 1rem;
+            position: relative;
+            height: 80px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .waveform-segments {
+            display: flex;
+            height: 100%;
+            align-items: end;
+        }
+
+        .waveform-segment {
+            flex: 1;
+            background: #3498db;
+            margin: 0 1px;
+            min-height: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+            opacity: 0.7;
+        }
+
+        .waveform-segment:hover {
+            background: #2980b9;
+            opacity: 1;
+        }
+
+        .waveform-segment.active {
+            background: #f39c12;
+            opacity: 1;
+        }
+
+        .waveform-progress {
+            position: absolute;
+            top: 0;
+            left: 0;
+            height: 100%;
+            background: linear-gradient(90deg, rgba(52, 152, 219, 0.3), rgba(52, 152, 219, 0.1));
+            border-right: 2px solid #e74c3c;
+            width: 0%;
+            transition: width 0.1s linear;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 2rem;
+            font-size: 1.1rem;
+            color: #7f8c8d;
+        }
+
+        .error {
+            background-color: #e74c3c;
+            color: white;
+            padding: 1rem;
+            border-radius: 6px;
+            margin-bottom: 1rem;
+        }
+
+        .success {
+            background-color: #27ae60;
+            color: white;
+            padding: 1rem;
+            border-radius: 6px;
+            margin-bottom: 1rem;
+        }
+
+        .transcript-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 2px solid #ecf0f1;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: #7f8c8d;
+        }
+
+        @media (max-width: 768px) {
+            .transcript-content {
+                grid-template-rows: auto auto;
+                height: auto;
+            }
+            
+            .timeline-section {
+                max-height: 400px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Audio Transcript</h1>
+    </div>
+
+    <div class="nav-bar">
+        <a href="#" onclick="goBackToSession()">← Back to Session</a>
+        <a href="#timeline">Timeline</a>
+        <a href="#audio">Audio Player</a>
+    </div>
+
+    <div class="container">
+        <!-- Messages -->
+        <div id="messages"></div>
+
+        <!-- Transcript Header -->
+        <div class="transcript-header">
+            <div id="transcriptInfo">
+                <div class="loading">Loading transcript information...</div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="transcript-content">
+            <!-- Timeline Section -->
+            <div class="timeline-section" id="timeline">
+                <h3>Transcript Timeline</h3>
+                <div id="timelineContainer">
+                    <div class="loading">Loading transcript timeline...</div>
+                </div>
+            </div>
+
+            <!-- Audio Section -->
+            <div class="audio-section" id="audio">
+                <h3>Audio Player</h3>
+                <div class="audio-controls">
+                    <audio id="audioPlayer" class="audio-player" controls>
+                        Your browser does not support the audio element.
+                    </audio>
+                    <div class="waveform-container">
+                        <div class="waveform-progress" id="waveformProgress"></div>
+                        <div class="waveform-segments" id="waveformSegments">
+                            <!-- Segments will be generated dynamically -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = '/api';
+        let currentPatientId = '';
+        let currentSessionDate = '';
+        let currentAudioFilename = '';
+        let transcriptionData = null;
+        let audioElement = null;
+
+        // Get parameters from URL
+        const urlParams = new URLSearchParams(window.location.search);
+        currentPatientId = urlParams.get('patient');
+        currentSessionDate = urlParams.get('date');
+        currentAudioFilename = urlParams.get('audio');
+
+        if (!currentPatientId || !currentSessionDate || !currentAudioFilename) {
+            showError('Missing required parameters');
+        }
+
+        // Load data on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            audioElement = document.getElementById('audioPlayer');
+            loadTranscriptData();
+            setupAudioEvents();
+        });
+
+        function goBackToSession() {
+            window.close(); // Close the popup/tab
+        }
+
+        async function loadTranscriptData() {
+            try {
+                const response = await fetch(
+                    `${API_BASE}/sessions/${currentPatientId}/${currentSessionDate}/transcription/${encodeURIComponent(currentAudioFilename)}`
+                );
+                
+                if (!response.ok) {
+                    if (response.status === 404) {
+                        showError('Transcript not found. Please transcribe the audio file first.');
+                        return;
+                    }
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                const data = await response.json();
+                transcriptionData = data.transcription;
+                
+                displayTranscriptInfo();
+                displayTimeline();
+                setupWaveform();
+                setupAudioSource();
+                
+            } catch (error) {
+                console.error('Error loading transcript:', error);
+                showError('Failed to load transcript data');
+            }
+        }
+
+        function displayTranscriptInfo() {
+            if (!transcriptionData) return;
+            
+            const container = document.getElementById('transcriptInfo');
+            const duration = transcriptionData.duration || 0;
+            const segmentCount = transcriptionData.segments?.length || 0;
+            const wordCount = transcriptionData.text?.split(' ').length || 0;
+            
+            container.innerHTML = `
+                <h2>Audio: ${currentAudioFilename}</h2>
+                <p style="color: #7f8c8d; margin-bottom: 1rem;">Session: ${currentPatientId} - ${currentSessionDate}</p>
+                
+                <div class="transcript-stats">
+                    <div class="stat-item">
+                        <div class="stat-value">${Math.floor(duration / 60)}:${String(Math.floor(duration % 60)).padStart(2, '0')}</div>
+                        <div class="stat-label">Duration</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value">${segmentCount}</div>
+                        <div class="stat-label">Segments</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value">${wordCount}</div>
+                        <div class="stat-label">Words</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value">${transcriptionData.language || 'Unknown'}</div>
+                        <div class="stat-label">Language</div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function displayTimeline() {
+            if (!transcriptionData?.segments) return;
+            
+            const container = document.getElementById('timelineContainer');
+            const segments = transcriptionData.segments;
+            
+            if (segments.length === 0) {
+                container.innerHTML = '<p style="color: #7f8c8d; text-align: center;">No timeline segments available</p>';
+                return;
+            }
+            
+            const timelineHtml = segments.map((segment, index) => {
+                const startTime = formatTime(segment.start);
+                const endTime = formatTime(segment.end);
+                
+                return `
+                    <div class="timeline-item" data-segment-id="${index}" onclick="seekToSegment(${segment.start})">
+                        <div class="timeline-time">${startTime} - ${endTime}</div>
+                        <div class="timeline-text">${segment.text}</div>
+                    </div>
+                `;
+            }).join('');
+            
+            container.innerHTML = timelineHtml;
+        }
+
+        function setupWaveform() {
+            if (!transcriptionData?.segments) return;
+            
+            const container = document.getElementById('waveformSegments');
+            const segments = transcriptionData.segments;
+            const totalDuration = transcriptionData.duration || 300; // Fallback to 5 minutes
+            
+            // Generate visual segments based on transcript segments
+            const waveformHtml = segments.map((segment, index) => {
+                const segmentDuration = segment.end - segment.start;
+                const height = Math.max(20, Math.min(80, segmentDuration * 10)); // Height based on segment length
+                
+                return `
+                    <div class="waveform-segment" 
+                         data-segment-id="${index}"
+                         style="height: ${height}px"
+                         onclick="seekToSegment(${segment.start})"
+                         title="${formatTime(segment.start)} - ${formatTime(segment.end)}">
+                    </div>
+                `;
+            }).join('');
+            
+            container.innerHTML = waveformHtml;
+        }
+
+        function setupAudioSource() {
+            // Set audio source - this would need to be the actual audio file URL
+            const audioUrl = `/api/sessions/${currentPatientId}/${currentSessionDate}/files/audio/${encodeURIComponent(currentAudioFilename)}`;
+            audioElement.src = audioUrl;
+        }
+
+        function setupAudioEvents() {
+            if (!audioElement) return;
+            
+            audioElement.addEventListener('timeupdate', updateProgress);
+            audioElement.addEventListener('loadedmetadata', () => {
+                console.log('Audio loaded, duration:', audioElement.duration);
+            });
+        }
+
+        function updateProgress() {
+            if (!audioElement || !transcriptionData) return;
+            
+            const currentTime = audioElement.currentTime;
+            const duration = audioElement.duration || transcriptionData.duration || 1;
+            const progress = (currentTime / duration) * 100;
+            
+            // Update waveform progress
+            const progressElement = document.getElementById('waveformProgress');
+            if (progressElement) {
+                progressElement.style.width = `${progress}%`;
+            }
+            
+            // Highlight current segment in timeline
+            highlightCurrentSegment(currentTime);
+            
+            // Highlight current segment in waveform
+            highlightWaveformSegment(currentTime);
+        }
+
+        function highlightCurrentSegment(currentTime) {
+            const segments = transcriptionData?.segments || [];
+            let currentSegmentIndex = -1;
+            
+            // Find current segment
+            for (let i = 0; i < segments.length; i++) {
+                if (currentTime >= segments[i].start && currentTime <= segments[i].end) {
+                    currentSegmentIndex = i;
+                    break;
+                }
+            }
+            
+            // Remove previous highlights
+            document.querySelectorAll('.timeline-item.highlighted').forEach(item => {
+                item.classList.remove('highlighted');
+            });
+            
+            // Highlight current segment
+            if (currentSegmentIndex >= 0) {
+                const currentItem = document.querySelector(`[data-segment-id="${currentSegmentIndex}"]`);
+                if (currentItem && currentItem.classList.contains('timeline-item')) {
+                    currentItem.classList.add('highlighted');
+                    // Scroll to current item
+                    currentItem.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+            }
+        }
+
+        function highlightWaveformSegment(currentTime) {
+            const segments = transcriptionData?.segments || [];
+            let currentSegmentIndex = -1;
+            
+            // Find current segment
+            for (let i = 0; i < segments.length; i++) {
+                if (currentTime >= segments[i].start && currentTime <= segments[i].end) {
+                    currentSegmentIndex = i;
+                    break;
+                }
+            }
+            
+            // Remove previous highlights
+            document.querySelectorAll('.waveform-segment.active').forEach(segment => {
+                segment.classList.remove('active');
+            });
+            
+            // Highlight current segment
+            if (currentSegmentIndex >= 0) {
+                const waveformSegments = document.querySelectorAll('.waveform-segment');
+                if (waveformSegments[currentSegmentIndex]) {
+                    waveformSegments[currentSegmentIndex].classList.add('active');
+                }
+            }
+        }
+
+        function seekToSegment(startTime) {
+            if (audioElement) {
+                audioElement.currentTime = startTime;
+                if (audioElement.paused) {
+                    audioElement.play().catch(e => console.log('Autoplay prevented:', e));
+                }
+            }
+        }
+
+        function formatTime(seconds) {
+            const minutes = Math.floor(seconds / 60);
+            const remainingSeconds = Math.floor(seconds % 60);
+            return `${minutes}:${remainingSeconds.toString().padStart(2, '0')}`;
+        }
+
+        function showError(message) {
+            const messagesDiv = document.getElementById('messages');
+            messagesDiv.innerHTML = `<div class="error">${message}</div>`;
+            setTimeout(() => messagesDiv.innerHTML = '', 5000);
+        }
+
+        function showSuccess(message) {
+            const messagesDiv = document.getElementById('messages');
+            messagesDiv.innerHTML = `<div class="success">${message}</div>`;
+            setTimeout(() => messagesDiv.innerHTML = '', 3000);
+        }
+    </script>
+</body>
+</html>
